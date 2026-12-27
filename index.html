@@ -1,0 +1,3831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="application-name" content="الإمبراطور - لوحة الإدارة" />
+  <meta name="apple-mobile-web-app-title" content="إدارة الإمبراطور" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="تطبيق الإمبراطور لصناعة الإعلان والديكور: ديكورات CNC، لوحات كلادينج وحروف ضوئية، حفر ليزر ونحت، تحف وهدايا، فواتير وسندات قبض." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="manifest" href="./admin-manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./emperor-icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./emperor-icon-192.png" />
+  <title>الإمبراطور الإدارة</title>
+  <script src="./emperor-core.js"></script>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --text: #1f2421;
+      --muted: #666b68;
+      --accent: #b4652f;
+      --accent-dark: #8f4d20;
+      --accent-soft: #f5e6d8;
+      --border: #e4dfd7;
+      --saved: #2e6f40;
+      --saved-soft: #e6f2e9;
+      --bot-bg: #f0f2f5;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 500px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 16px 16px 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      background: #ffffff;
+      color: #16191c;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid #e4dfd7;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-wrap {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+
+    .emperor-logo {
+      width: 44px;
+      height: 44px;
+    }
+
+    .ring-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: emperorSpin 18s linear infinite;
+    }
+
+    @keyframes emperorSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ring-spin {
+        animation: none;
+      }
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #16191c;
+      line-height: 1.3;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: #666b68;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      background: #f8f2e2;
+      color: #8f671c;
+      border: 1px solid #e2cfa0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #e9e4dc;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .daily-alert {
+      background: linear-gradient(135deg, #2b2d2f, #46372c);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .daily-alert small {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+    }
+
+    .daily-alert h2 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+
+    .daily-alert p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #e7e2dc;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .groups {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+    }
+
+    .group-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .group-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .pattern-box {
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-body {
+      padding: 14px;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .material-tag {
+      background: var(--bg);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .card p {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .like-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .like-btn.saved {
+      background: var(--saved-soft);
+      color: var(--saved);
+      border-color: var(--saved);
+    }
+
+    .ask-btn {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .ask-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .panel h2 {
+      margin: 0 0 4px;
+      font-size: 1.02rem;
+    }
+
+    .panel .hint {
+      margin: 0 0 14px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      background: #faf9f7;
+      color: var(--text);
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .stat-box span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .request-item {
+      border: 1px solid var(--border);
+      background: #faf9f7;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .request-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .request-item strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .request-item small {
+      color: var(--muted);
+      display: block;
+    }
+
+    .empty-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Chat Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 22, 20, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .chat-modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 84vh;
+      background: var(--surface);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #faf9f7;
+    }
+
+    .chat-header h3 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .chat-header small {
+      color: var(--muted);
+      font-size: 0.78rem;
+      display: block;
+    }
+
+    .close-btn {
+      border: none;
+      background: #e9e4dc;
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 200px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 0.87rem;
+      white-space: pre-line;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bot-bg);
+      color: var(--text);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom-left-radius: 4px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
+      background: #faf9f7;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .chat-form input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      background: #faf9f7;
+      color: var(--text);
+    }
+
+    .chat-form button {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .search-box {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status-pill.in-progress {
+      background: #e6edf5;
+      color: #2d5a88;
+    }
+
+    .status-pill.done {
+      background: var(--saved-soft);
+      color: var(--saved);
+    }
+
+    .req-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn.accent {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .craft-idea-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: #faf9f7;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .craft-idea-row strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .craft-idea-row small {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .currency-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .currency-summary h3 {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .inv-card {
+      background: #faf9f7;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .inv-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .inv-num {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--accent);
+    }
+
+    .inv-amounts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      margin: 8px 0;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    .inv-amounts strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .inv-amounts .remain {
+      color: #a83c32;
+    }
+
+    .inv-amounts .paid {
+      color: var(--saved);
+    }
+
+    .voucher-list {
+      margin-top: 8px;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .voucher-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Printable Invoice / Receipt Area */
+    #printSheet {
+      display: none;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printSheet, #printSheet * {
+        visibility: visible;
+      }
+      #printSheet {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: #ffffff;
+        color: #16191c;
+        padding: 28px;
+        direction: rtl;
+        font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      }
+      .print-box {
+        max-width: 680px;
+        margin: 0 auto;
+        border: 2px solid #16191c;
+        border-radius: 12px;
+        padding: 24px;
+      }
+      .print-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #c89a3e;
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #d4cfc7;
+        padding: 9px 12px;
+        text-align: right;
+        font-size: 0.92rem;
+      }
+      .print-table th {
+        background: #f6f4f0;
+      }
+      .print-footer {
+        margin-top: 24px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        color: #555;
+      }
+    }
+
+    .install-row {
+      margin: 0 0 12px;
+    }
+
+    .install-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      background: #202522;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .install-btn:active {
+      transform: translateY(1px);
+    }
+
+    .install-btn[hidden] {
+      display: none !important;
+    }
+
+    @media (display-mode: standalone) {
+      .install-row {
+        display: none;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2421;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* v2.0.0 Modular Additions */
+    .preview-shell { background: #fff; border: 2px solid #d8c08c; border-radius: 16px; overflow: hidden; margin-bottom: 14px; }
+    .preview-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: #172b36; color: #fff; font-size: 0.84rem; }
+    .preview-toolbar strong { color: #e9c86f; }
+    .preview-toolbar-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preview-toolbar button, .preview-toolbar a { border: 0; border-radius: 8px; padding: 7px 11px; font: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; background: #ffffff22; color: #fff; text-decoration: none; }
+    .preview-toolbar button.active, .preview-toolbar .return-btn { background: #c69a48; color: #1d190f; }
+    .preview-frame-wrap { background: #e9e4da; display: flex; justify-content: center; padding: 10px; }
+    .preview-frame { width: 100%; height: 74vh; min-height: 520px; border: 1px solid #d4ccbd; border-radius: 14px; background: #f5f3ef; transition: width 0.2s ease; }
+    .preview-frame.mobile { width: min(100%, 410px); }
+    .mkt-channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .mkt-channel-card { border: 1px solid var(--border, #e4dfd7); border-radius: 12px; padding: 10px 12px; background: #faf9f6; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mkt-pill { font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #eef1f2; color: #39484f; }
+    .mkt-pill.ok { background: #e7f3ed; color: #176b49; }
+    .mkt-pill.warn { background: #fff4dd; color: #8c5d12; }
+    .mkt-pill.err { background: #fff0ed; color: #9b3427; }
+    .mkt-platforms-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .mkt-platforms-pick label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dfd8cc; border-radius: 999px; padding: 7px 12px; background: #fff; font-size: 0.82rem; font-weight: 750; cursor: pointer; }
+    .mkt-preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .mkt-preview-card { border: 1px solid #e4dfd7; border-radius: 12px; padding: 11px; background: #fff; font-size: 0.82rem; }
+    .mkt-preview-card h4 { margin: 0 0 5px; font-size: 0.85rem; color: #172b36; }
+    .mkt-preview-card pre { margin: 0; white-space: pre-wrap; font-family: inherit; color: #333; }
+    .audit-list { display: grid; gap: 6px; max-height: 260px; overflow: auto; margin-top: 8px; }
+    .audit-row { border: 1px solid #e8e2d8; border-radius: 9px; padding: 8px 10px; background: #faf9f6; font-size: 0.78rem; }
+    @media (max-width: 640px) { .mkt-channels, .mkt-preview-grid { grid-template-columns: 1fr; } }
+
+    /* Strict Admin Auth Gate: hide entire admin panel until Supabase verifies role === 'admin' */
+    body:not(.owner-verified) .app { display: none !important; }
+    body.owner-checking #ownerAuthForm { display: none !important; }
+    body.owner-checking .owner-gate-links { display: none !important; }
+
+    body.owner-verified #ownerAuthGate { display: none !important; }
+    #ownerAuthGate {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 18px; background: linear-gradient(160deg, #12242e 0%, #1f3946 100%);
+    }
+    .owner-gate-card {
+      width: min(100%, 420px); background: #fff; border-radius: 20px; padding: 24px 20px;
+      box-shadow: 0 18px 46px rgba(0,0,0,.28); text-align: center;
+    }
+    .owner-gate-card img { height: 56px; max-width: 220px; object-fit: contain; margin: 0 auto 10px; display: block; }
+    .owner-gate-card h2 { margin: 4px 0 6px; font-size: 1.15rem; color: #172b36; }
+    .owner-gate-card p { margin: 0 0 14px; font-size: .82rem; color: #5b666d; line-height: 1.55; }
+    .owner-gate-field { text-align: right; margin-bottom: 10px; }
+    .owner-gate-field label { display: block; font-size: .78rem; font-weight: 800; color: #243640; margin-bottom: 4px; }
+    .owner-gate-field input {
+      width: 100%; padding: 11px 12px; border: 1px solid #d7d1c7; border-radius: 12px;
+      font: inherit; font-size: .92rem; background: #fbfaf8;
+    }
+    .owner-gate-btn {
+      width: 100%; border: 0; border-radius: 12px; padding: 12px; font: inherit;
+      font-size: .94rem; font-weight: 900; background: #172b36; color: #fff; cursor: pointer; margin-top: 6px;
+    }
+    .owner-gate-btn:disabled { opacity: .6; cursor: wait; }
+    .owner-gate-status {
+      margin-top: 10px; font-size: .8rem; font-weight: 700; padding: 8px 10px; border-radius: 10px;
+      background: #f2f4f5; color: #2d3e47; text-align: center;
+    }
+    .owner-gate-status.err { background: #fff0ed; color: #9b3427; }
+    .owner-gate-status.ok { background: #e7f3ed; color: #176b49; }
+    .owner-gate-links {
+      display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px;
+    }
+    .owner-gate-links a {
+      font-size: .78rem; font-weight: 800; color: #172b36; text-decoration: none;
+      padding: 7px 12px; border-radius: 999px; background: #f2efe9; border: 1px solid #dfd8cc;
+    }
+    .owner-signout-btn {
+      border: 1px solid #e0d7ca; background: #faf8f4; color: #7c2d23; border-radius: 10px;
+      padding: 6px 10px; font: inherit; font-size: .74rem; font-weight: 800; cursor: pointer;
+    }
+  </style>
+
+<style>
+  html.emp-font-lg{font-size:112%!important}
+  html.emp-dark body{background:#12181c!important;color:#eef2f4!important}
+  html.emp-dark .card,
+  html.emp-dark .panel,
+  html.emp-dark .notice,
+  html.emp-dark .seg-bar,
+  html.emp-dark .inquiry-modal,
+  html.emp-dark .terms-card,
+  html.emp-dark .welcome-profile-card,
+  html.emp-dark .contact,
+  html.emp-dark .emp-more-menu{background:#1b252b!important;color:#eef2f4!important;border-color:#2e3d46!important}
+  html.emp-dark .emp-more-btn{background:#1b252b!important;color:#eef2f4!important;border-color:#3a4b55!important}
+  html.emp-dark .emp-menu-item{color:#eef2f4!important}
+  html.emp-dark .emp-menu-item:hover{background:#25333b!important}
+  html.emp-dark .emp-logo-pill,
+  html.emp-dark .brand img{background:#f7f4ee;padding:3px 6px;border-radius:8px}
+  .emp-more-wrap{position:relative;display:inline-flex;align-items:center}
+  .emp-more-btn{width:36px;height:36px;border-radius:10px;border:1px solid #d9d1c3;background:#fff;color:#172b36;font-size:1.25rem;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 36px}
+  .emp-more-menu{display:none;position:absolute;top:44px;left:0;min-width:225px;background:#fffdf9;border:1px solid #d9d1c3;border-radius:14px;box-shadow:0 16px 38px rgba(15,28,36,.22);padding:6px;z-index:9998;text-align:right}
+  .emp-more-menu.open{display:block!important}
+  .emp-menu-item{width:100%;text-align:right;border:none;background:transparent;font:inherit;font-size:.82rem;font-weight:700;color:#172b36;padding:9px 11px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .emp-menu-item:hover,.emp-menu-item:active{background:#f2ece2}
+  .emp-menu-sep{height:1px;background:#ece6da;margin:4px 6px}
+  html.emp-dark .emp-menu-sep{background:#2e3d46}
+</style>
+<script src="./emp-ui-prefs.js"></script>
+
+<style id="emperor-admin-mobile-ux-441">
+  html { -webkit-text-size-adjust:100%; }
+  body { overflow-x:hidden; padding-bottom:env(safe-area-inset-bottom); }
+  .preview-toolbar { flex-wrap:wrap; }
+  .preview-toolbar button, .preview-toolbar a { min-height:48px; display:inline-flex; align-items:center; justify-content:center; }
+  .preview-frame-wrap { min-width:0; overflow:hidden; }
+  .preview-frame { max-width:100%; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid #c69a48; outline-offset:2px; }
+  @media(max-width:520px) {
+    .preview-frame.mobile { width:100%; }
+    .preview-toolbar-btns { width:100%; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { transition-duration:.01ms !important; animation-duration:.01ms !important; }
+  }
+</style>
+
+</head>
+<body>
+  <script>try{if(localStorage.getItem("emperor_owner_session_ok_v1")==="1"){document.body.classList.add("owner-checking");}}catch(_){}</script>
+  <section id="ownerAuthGate" aria-label="دخول الإدارة المحمي">
+    <div class="owner-gate-card">
+      <img src="./logo-horizontal.png" alt="الإمبراطور لصناعة الإعلان والديكور" />
+      <h2>لوحة الإدارة — للمدير فقط</h2>
+      <p>هذه الصفحة محمية بصلاحية <strong>الإدارة</strong> على خادم Supabase. لا يمكن للزبائن أو المصممين أو الصنّاع الدخول إليها.</p>
+      <form id="ownerAuthForm">
+        <div class="owner-gate-field">
+          <label for="ownerEmail">البريد الإلكتروني للمدير</label>
+          <input id="ownerEmail" type="email" autocomplete="username" required placeholder="admin@example.com" />
+        </div>
+        <div class="owner-gate-field">
+          <label for="ownerPassword">كلمة المرور</label>
+          <input id="ownerPassword" type="password" autocomplete="current-password" minlength="6" required />
+        </div>
+        <button type="submit" class="owner-gate-btn" id="ownerLoginBtn" disabled>دخول المدير</button>
+      </form>
+      <div class="owner-gate-status" id="ownerAuthStatus">جارٍ التحقق من جلسة المدير...</div>
+      <div class="owner-gate-links">
+        <a href="./customer-preview/index.html?preview=admin">معاينة واجهة الزبائن</a>
+        <a href="https://graceful-kitten-b8210c.netlify.app/">دخول المصممين والصنّاع</a>
+      </div>
+    </div>
+  </section>
+  <script src="./supabase-config.js"></script>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+    const statusEl = document.getElementById("ownerAuthStatus");
+    const loginBtn = document.getElementById("ownerLoginBtn");
+    const form = document.getElementById("ownerAuthForm");
+    const setGateStatus = (msg, kind = "") => {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.className = "owner-gate-status" + (kind ? " " + kind : "");
+    };
+    const lockPanel = (msg, kind = "") => {
+      document.body.classList.remove("owner-verified");
+      document.body.classList.remove("owner-checking");
+      try{localStorage.removeItem("emperor_owner_session_ok_v1");}catch(_){}
+      if (msg) setGateStatus(msg, kind);
+    };
+    const cfg = window.EMPEROR_SUPABASE_CONFIG;
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      lockPanel("تعذّر تحميل إعدادات Supabase. تحقق من الاتصال.", "err");
+    } else {
+      const sb = createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+      window.__EMPEROR_ADMIN_SB__ = sb;
+      loginBtn.disabled = false;
+
+
+      // Central admin workspace sync: the existing admin store, invoices, requests,
+      // staff list, marketing drafts and internal support log are stored together.
+      const ADMIN_CLOUD_KEYS = [
+        "cnc_decor_app_v8",
+        "emperor_marketing_posts_v1",
+        "emperor_internal_admin_requests_v1",
+        "emperor_erp_party_phones_v1"
+      ];
+      const ADMIN_CATALOG_KEY = "emperor_catalog_v3";
+      let adminWorkspaceRevision = 0;
+      let adminWorkspaceTimer = null;
+      let adminWorkspaceBusy = false;
+      let adminWorkspaceDirty = false;
+      let adminWorkspaceConflict = false;
+      let adminCatalogTimer = null;
+      let adminCatalogBusy = false;
+      let adminCatalogDirty = false;
+      let adminCloudStatusEl = null;
+
+      function adminCloudStatus(message, bad = false) {
+        if (!adminCloudStatusEl) {
+          adminCloudStatusEl = document.createElement("div");
+          adminCloudStatusEl.id = "adminCloudStatus";
+          adminCloudStatusEl.style.cssText = "margin:8px 14px;padding:8px 12px;border-radius:10px;font-size:.76rem;font-weight:800;background:#eef6f1;color:#176b49";
+          const header = document.querySelector("header");
+          if (header && header.parentNode) header.parentNode.insertBefore(adminCloudStatusEl, header.nextSibling);
+        }
+        if (adminCloudStatusEl) {
+          adminCloudStatusEl.textContent = message;
+          adminCloudStatusEl.style.background = bad ? "#fff0ed" : "#eef6f1";
+          adminCloudStatusEl.style.color = bad ? "#9a2f22" : "#176b49";
+        }
+      }
+
+      function localAdminPayload() {
+        const storage = {};
+        ADMIN_CLOUD_KEYS.forEach((key) => { storage[key] = localStorage.getItem(key); });
+        return { storage };
+      }
+      function adminPayloadHasBusinessData(payload) {
+        const storage = payload && payload.storage || {};
+        try {
+          const main = JSON.parse(storage["cnc_decor_app_v8"] || "null") || {};
+          const marketing = JSON.parse(storage["emperor_marketing_posts_v1"] || "[]") || [];
+          const internal = JSON.parse(storage["emperor_internal_admin_requests_v1"] || "[]") || [];
+          return !!((main.invoices || []).length || (main.requests || []).length || (main.staff || []).length || marketing.length || internal.length);
+        } catch (_) { return false; }
+      }
+      function applyAdminPayload(payload) {
+        const storage = payload && payload.storage || {};
+        ADMIN_CLOUD_KEYS.forEach((key) => {
+          if (typeof storage[key] === "string") localStorage.setItem(key, storage[key]);
+          else localStorage.removeItem(key);
+        });
+      }
+
+      async function saveAdminWorkspaceNow() {
+        if (adminWorkspaceBusy || adminWorkspaceConflict) return false;
+        adminWorkspaceBusy = true;
+        adminWorkspaceDirty = false;
+        let retryAfterSuccess = false;
+        try {
+          const { data, error } = await sb.rpc("emperor_admin_workspace_save", {
+            p_state: localAdminPayload(),
+            p_expected_revision: adminWorkspaceRevision
+          });
+          if (error) throw error;
+          if (!data || data.ok !== true) {
+            if (data && data.conflict) {
+              adminWorkspaceConflict = true;
+              adminWorkspaceDirty = true;
+              adminCloudStatus("تعارض بيانات الإدارة: أوقفنا المزامنة لحماية آخر نسخة. لا تتابع التعديل قبل تحديث الصفحة بعد أخذ نسخة احتياطية.", true);
+              return false;
+            }
+            throw new Error((data && data.message) || "لم يؤكد الخادم حفظ بيانات الإدارة.");
+          }
+          adminWorkspaceRevision = Number(data.revision || adminWorkspaceRevision + 1);
+          retryAfterSuccess = adminWorkspaceDirty;
+          adminCloudStatus(`بيانات الإدارة والفواتير والطلبات متزامنة مركزيًا ✓ — مراجعة ${adminWorkspaceRevision}`);
+          return true;
+        } catch (err) {
+          adminWorkspaceDirty = true;
+          adminCloudStatus("تعذرت مزامنة بيانات الإدارة؛ بقيت نسخة الجهاز محفوظة. ستُعاد المحاولة عند الاتصال أو بعد تعديل جديد. " + String(err.message || err).slice(0,100), true);
+          return false;
+        } finally {
+          adminWorkspaceBusy = false;
+          if (retryAfterSuccess && adminWorkspaceDirty && !adminWorkspaceConflict) {
+            if (adminWorkspaceTimer) clearTimeout(adminWorkspaceTimer);
+            adminWorkspaceTimer = setTimeout(() => { adminWorkspaceTimer = null; saveAdminWorkspaceNow(); }, 450);
+          }
+        }
+      }
+      function queueAdminWorkspaceSave() {
+        if (adminWorkspaceConflict) return;
+        adminWorkspaceDirty = true;
+        adminCloudStatus("توجد تغييرات في بيانات الإدارة بانتظار المزامنة…");
+        if (adminWorkspaceTimer) clearTimeout(adminWorkspaceTimer);
+        adminWorkspaceTimer = setTimeout(() => { adminWorkspaceTimer = null; saveAdminWorkspaceNow(); }, 650);
+      }
+
+      async function synchronizeAdminCatalog() {
+        if (adminCatalogBusy || adminCatalogDirty === false) return;
+        adminCatalogBusy = true;
+        adminCatalogDirty = false;
+        try {
+          const catalog = JSON.parse(localStorage.getItem(ADMIN_CATALOG_KEY) || "null");
+          if (!catalog || !Array.isArray(catalog.groups) || !Array.isArray(catalog.ideas)) return;
+          const { data: userData } = await sb.auth.getUser();
+          const { error } = await sb.from("emperor_site_gallery").upsert({
+            id: "main", payload: catalog, updated_at: new Date().toISOString(), updated_by: userData.user.id
+          }, { onConflict: "id" });
+          if (error) throw error;
+          adminCloudStatus("بيانات الإدارة متزامنة، ومعرض الزبائن منشور مركزيًا ✓");
+        } catch (err) {
+          adminCatalogDirty = true;
+          adminCloudStatus("تعذر تحديث معرض الزبائن المركزي. استخدم زر نشر المعرض بعد التحقق من الاتصال. " + String(err.message || err).slice(0,90), true);
+        } finally {
+          adminCatalogBusy = false;
+        }
+      }
+      function queueAdminCatalogSave() {
+        adminCatalogDirty = true;
+        if (adminCatalogTimer) clearTimeout(adminCatalogTimer);
+        adminCatalogTimer = setTimeout(() => { adminCatalogTimer = null; synchronizeAdminCatalog(); }, 700);
+      }
+      window.addEventListener("online", () => {
+        if (adminWorkspaceDirty && !adminWorkspaceConflict) saveAdminWorkspaceNow();
+        if (adminCatalogDirty) synchronizeAdminCatalog();
+      });
+
+      async function activateAdminCloud() {
+        adminCloudStatus("جارٍ تحميل بيانات الإدارة المشتركة من Supabase…");
+        const { data, error } = await sb.rpc("emperor_admin_workspace_load");
+        if (error) throw error;
+        if (!data || data.ok !== true) throw new Error((data && data.message) || "تعذر تحميل مساحة الإدارة المركزية.");
+        adminWorkspaceRevision = Number(data.revision || 0);
+        const localPayload = localAdminPayload();
+        const localHasData = adminPayloadHasBusinessData(localPayload);
+        if (!data.state) {
+          const { data: seeded, error: seedError } = await sb.rpc("emperor_admin_workspace_save", {
+            p_state: localPayload, p_expected_revision: adminWorkspaceRevision
+          });
+          if (seedError) throw seedError;
+          if (!seeded || seeded.ok !== true) throw new Error((seeded && seeded.message) || "تعذر نقل بيانات الإدارة إلى الخادم.");
+          adminWorkspaceRevision = Number(seeded.revision || 1);
+        } else {
+          const remotePayload = data.state;
+          if (localHasData && !adminPayloadHasBusinessData(remotePayload)) {
+            const { data: seeded, error: seedError } = await sb.rpc("emperor_admin_workspace_save", {
+              p_state: localPayload, p_expected_revision: adminWorkspaceRevision
+            });
+            if (seedError) throw seedError;
+            if (!seeded || seeded.ok !== true) throw new Error((seeded && seeded.message) || "تعذر نقل السجلات المحلية إلى قاعدة البيانات.");
+            adminWorkspaceRevision = Number(seeded.revision || adminWorkspaceRevision + 1);
+          } else if (JSON.stringify(localPayload) !== JSON.stringify(remotePayload)) {
+            try {
+              localStorage.setItem("emperor_admin_precloud_backup_v1", JSON.stringify({ savedAt: new Date().toISOString(), payload: localPayload }));
+            } catch (_) { throw new Error("تعذر حفظ نسخة محلية احتياطية؛ صدّر نسخة الإدارة أولاً ثم أعد المحاولة."); }
+            applyAdminPayload(remotePayload);
+            return { reload: true };
+          }
+        }
+
+        // Catalog bootstrap: keep local catalog when the central table is empty;
+        // otherwise take the published catalog, after preserving a local backup.
+        const { data: galleryRow, error: galleryError } = await sb.from("emperor_site_gallery").select("payload,updated_at").eq("id", "main").maybeSingle();
+        if (galleryError) throw galleryError;
+        const localCatalogRaw = localStorage.getItem(ADMIN_CATALOG_KEY);
+        const localCatalog = (() => { try { return JSON.parse(localCatalogRaw || "null"); } catch (_) { return null; } })();
+        if (galleryRow && galleryRow.payload) {
+          if (!localCatalogRaw || JSON.stringify(localCatalog) !== JSON.stringify(galleryRow.payload)) {
+            if (localCatalogRaw) {
+              try { localStorage.setItem("emperor_catalog_precloud_backup_v1", JSON.stringify({ savedAt: new Date().toISOString(), catalog: localCatalog })); }
+              catch (_) { throw new Error("تعذر حفظ نسخة أمان من المعرض المحلي قبل جلب المعرض المركزي."); }
+            }
+            localStorage.setItem(ADMIN_CATALOG_KEY, JSON.stringify(galleryRow.payload));
+            return { reload: true };
+          }
+        } else if (localCatalog && Array.isArray(localCatalog.groups) && Array.isArray(localCatalog.ideas)) {
+          const { data: userData } = await sb.auth.getUser();
+          const { error: publishError } = await sb.from("emperor_site_gallery").upsert({ id: "main", payload: localCatalog, updated_at: new Date().toISOString(), updated_by: userData.user.id }, { onConflict: "id" });
+          if (publishError) throw publishError;
+        }
+
+        // Mirror future local changes to Supabase. Local-first writes remain durable
+        // while offline; the interface displays pending/error status explicitly.
+        if (!window.__EMP_ADMIN_STORAGE_HOOKED__) {
+          window.__EMP_ADMIN_STORAGE_HOOKED__ = true;
+          const originalSetItem = Storage.prototype.setItem;
+          Storage.prototype.setItem = function(key, value) {
+            const result = originalSetItem.call(this, key, value);
+            if (this === window.localStorage) {
+              if (ADMIN_CLOUD_KEYS.includes(String(key))) queueAdminWorkspaceSave();
+              if (String(key) === ADMIN_CATALOG_KEY) queueAdminCatalogSave();
+            }
+            return result;
+          };
+        }
+        adminCloudStatus(`بيانات الإدارة والفواتير والطلبات والمعرض متصلة بـ Supabase ✓ — مراجعة ${adminWorkspaceRevision}`);
+        return { reload: false };
+      }
+
+      async function verifyAdmin(user) {
+        if (!user) {
+          lockPanel("أدخل بريد وكلمة مرور حساب المدير للمتابعة.");
+          return false;
+        }
+        const { data: prof, error } = await sb.from("profiles").select("role,display_name").eq("id", user.id).maybeSingle();
+        if (error || !prof || prof.role !== "admin") {
+          await sb.auth.signOut();
+          lockPanel("مرفوض: هذا الحساب لا يملك صلاحية الإدارة. استخدم بوابة الزبائن أو الفريق.", "err");
+          return false;
+        }
+        try {
+          const cloud = await activateAdminCloud();
+          if (cloud && cloud.reload) { window.location.reload(); return false; }
+        } catch (cloudError) {
+          lockPanel("لم تكتمل مزامنة بيانات الإدارة المركزية. نفّذ ملف SQL المرفق ثم أعد المحاولة. " + String(cloudError.message || cloudError).slice(0,180), "err");
+          return false;
+        }
+        document.body.classList.remove("owner-checking");
+        document.body.classList.add("owner-verified");
+        try{localStorage.setItem("emperor_owner_session_ok_v1","1");}catch(_){}
+        setGateStatus("تم التحقق من صلاحية المدير بنجاح.", "ok");
+        return true;
+      }
+
+      sb.auth.getSession().then(({ data }) => {
+        verifyAdmin(data?.session?.user || null).catch(() => lockPanel("أدخل بريد وكلمة مرور المدير.", ""));
+      }).catch(() => lockPanel("تعذّر التحقق من الجلسة. أدخل بيانات المدير.", "err"));
+
+      form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        loginBtn.disabled = true;
+        setGateStatus("جارٍ التحقق من بيانات المدير...");
+        try {
+          const email = document.getElementById("ownerEmail").value.trim().toLowerCase();
+          const password = document.getElementById("ownerPassword").value;
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await verifyAdmin(data?.user || null);
+        } catch (err) {
+          lockPanel((err && err.message) || "بيانات الدخول غير صحيحة.", "err");
+        } finally {
+          loginBtn.disabled = false;
+        }
+      });
+
+      document.getElementById("ownerSignOutBtn")?.addEventListener("click", async () => {
+        await sb.auth.signOut();
+        lockPanel("تم تسجيل خروج المدير بنجاح.", "ok");
+      });
+    }
+  </script>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo-wrap" title="شعار الإمبراطور" style="background:transparent;width:auto;height:auto;box-shadow:none;padding:0;"><img src="./logo-horizontal.png" alt="الإمبراطور لصناعة الإعلان والديكور" style="height:50px;width:auto;max-width:210px;object-fit:contain;display:block" /></div>
+        <div class="brand-text" style="display:none">
+          <h1>الإمبراطور لصناعة الإعلان والديكور</h1>
+          <p>CNC • لوحات وحروف ضوئية • ليزر • تحف وهدايا</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px" class="emp-more-wrap">
+        <span class="badge" id="savedCount">المحفوظة: 0</span>
+        <button type="button" class="owner-signout-btn" id="ownerSignOutBtn" style="display:none">خروج</button>
+        <button type="button" class="emp-more-btn" id="adminMoreBtn" aria-label="خيارات الإدارة">⋮</button>
+        <div class="emp-more-menu" id="adminMoreMenu" role="menu">
+          <button type="button" class="emp-menu-item" data-admin-act="refresh">🔄 تحديث البيانات الآن</button>
+          <button type="button" class="emp-menu-item" data-admin-act="publish">🚀 نشر المعرض مباشرة للزبائن</button>
+          <button type="button" class="emp-menu-item" data-admin-act="ideas_inbox">💡 الأفكار المقترحة الواردة</button>
+          <button type="button" class="emp-menu-item" data-admin-act="sla">⏱️ مراقبة التأخير (SLA)</button>
+          <button type="button" class="emp-menu-item" data-admin-act="erp">📊 مركز ERP والمحاسبة والأرشيف</button>
+          <button type="button" class="emp-menu-item" data-admin-act="theme" id="adminThemeItem">🌙 الوضع الداكن</button>
+          <button type="button" class="emp-menu-item" data-admin-act="font" id="adminFontItem">🔤 خط كبير</button>
+          <button type="button" class="emp-menu-item" data-admin-act="about">ℹ️ حول الإدارة (5.1.0)</button>
+          <div class="emp-menu-sep"></div>
+          <button type="button" class="emp-menu-item" data-admin-act="logout" style="color:#9a2f22">🚪 تسجيل الخروج</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="install-row">
+      <span style="font-weight:800;color:#8f4d20;align-self:center;">لوحة الإدارة الخاصة بصاحب النشاط</span>
+      <button type="button" class="install-btn" id="installAppBtn">تثبيت لوحة الإدارة</button>
+    </div>
+
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-tab="customer">معاينة الزبائن</button>
+      <button class="mode-tab" data-tab="catalog" id="catalogTabBtn">المعرض والمجموعات</button>
+      <button class="mode-tab" data-tab="craftsman" id="craftTabBtn">الصنّاع</button>
+      <button class="mode-tab" data-tab="accounting" id="acctTabBtn">الحسابات وERP</button>
+      <button class="mode-tab" data-tab="team" id="teamTabBtn">بوابة الموظفين</button>
+      <button class="mode-tab" data-tab="marketing" id="mktTabBtn">التسويق والمنصات</button>
+      <button class="mode-tab" data-tab="admin" id="adminTabBtn">الإدارة</button>
+    </div>
+
+    <main id="customerView" class="view active">
+      <div class="preview-shell">
+        <div class="preview-toolbar">
+          <div><strong>واجهة الزبائن الموحّدة (معاينة الإدارة)</strong> — هويتك الحالية: المدير</div>
+          <div class="preview-toolbar-btns">
+            <button type="button" id="previewMobileBtn" class="active">عرض جوال</button>
+            <button type="button" id="previewDesktopBtn">عرض كامل</button>
+            <button type="button" id="previewReloadBtn">تحديث</button>
+            <a href="./customer-preview/index.html?preview=admin" target="_blank" rel="noopener">فتح في تبويب مستقل</a>
+          </div>
+        </div>
+        <div class="preview-frame-wrap">
+          <iframe id="unifiedCustomerFrame" class="preview-frame mobile" src="./customer-preview/index.html?preview=admin" title="معاينة واجهة الزبائن الموحّدة"></iframe>
+        </div>
+      </div>
+      <details class="panel" style="margin-top:10px;">
+        <summary style="cursor:pointer;font-weight:800;color:#6c584c;">عرض السجل المحلي القديم للأفكار والمساعد التجريبي (للأرشيف فقط)</summary>
+        <p class="hint" style="margin-top:8px;">الواجهة المعتمدة للزبائن هي المعاينة الموحّدة بالأعلى وتحتوي على خياري «استفسر عن الفكرة» و«اطلب المساعدة». نحتفظ بهذا العرض القديم هنا مؤقتًا لضمان عدم فقدان أي بيانات محلية.</p>
+      <section class="daily-alert" id="dailyAlert">
+        <small id="alertLabel">تنبيه اليوم</small>
+        <h2 id="alertTitle"></h2>
+        <p id="alertText"></p>
+      </section>
+
+      <p class="section-title">اختر الفئة لتصفّح الأفكار:</p>
+      <div class="groups" id="groupButtons"></div>
+
+      <div class="cards" id="ideasList"></div>
+      </details>
+    </main>
+
+    <section id="craftsmanView" class="view">
+      <div class="panel">
+        <h2>طلبات الزبائن للصنّاع</h2>
+        <p class="hint">هذا القسم محلي قديم داخل لوحة المدير ولا يمثل حساب دخول مستقلًا. الاستفسارات المشتركة الجديدة تظهر للمصممين والصنّاع عبر «بوابة الفريق» في تبويب الإدارة.</p>
+        <div id="craftRequestsList"></div>
+      </div>
+
+      <div class="panel" id="teamPanel">
+        <h2>سجل المصممين والصنّاع</h2>
+        <p class="hint">هذا سجل تعريفي محلي للأسماء فقط ولا ينشئ حسابات دخول أو صلاحيات. إنشاء حسابات المصممين والصنّاع وتفعيل أدوارهم يتم من بوابة الفريق المركزية.</p>
+        <form id="staffForm">
+          <div class="two-col">
+            <div class="field"><label for="staffName">اسم العضو</label><input id="staffName" required maxlength="80" placeholder="اسم المصمم أو الصانع"></div>
+            <div class="field"><label for="staffRole">التخصص</label><select id="staffRole"><option value="مصمم">مصمم</option><option value="صانع">صانع</option><option value="مصمم وصانع">مصمم وصانع</option><option value="مشرف تنفيذ">مشرف تنفيذ</option></select></div>
+          </div>
+          <div class="two-col">
+            <div class="field"><label for="staffSkill">مجال العمل</label><input id="staffSkill" maxlength="100" placeholder="CNC، ليزر، لوحات، ديكور..."></div>
+            <div class="field"><label for="staffPhone">رقم التواصل</label><input id="staffPhone" type="tel" maxlength="25" placeholder="رقم الهاتف" dir="ltr"></div>
+          </div>
+          <button class="primary-btn" type="submit">إضافة عضو للفريق</button>
+        </form>
+        <div id="staffList" aria-live="polite"></div>
+      </div>
+
+      <div class="panel">
+        <h2>بحث سريع في مكتبة الأفكار</h2>
+        <p class="hint">ابحث بالاسم أو الخامة (مثل: كلادينج، ليزر، ساعة، MDF) لمشاركة الفكرة مع الزبون.</p>
+        <input id="craftSearchInput" class="search-box" type="search" placeholder="ابحث عن فكرة أو خامة..." />
+        <div id="craftIdeasList"></div>
+      </div>
+    </section>
+
+    <section id="accountingView" class="view">
+      <div class="panel" style="border:2px solid #b48a3e;background:linear-gradient(180deg,#fffdf8,#f8f2e4);text-align:center;padding:20px 16px;">
+        <h2 style="margin:0 0 8px;color:#172b36;">مركز المحاسبة الموحّد — الإمبراطور ERP</h2>
+        <p class="hint" style="margin:0 0 14px;line-height:1.6;">
+          نظام حسابي واحد موحّد يشمل: <strong>عروض السعر (تحويل بضغطة لفاتورة)</strong>، فواتير المبيعات والمشتريات، <strong>إرفاق وتحميل PDF لكل فاتورة</strong>، مشاركة واتساب، <strong>كشف حساب مفصل لكل زبون بالقطع والمبالغ</strong>، ومزامنة <strong>المخزون تلقائياً</strong>.
+        </p>
+        <a href="./erp-center.html" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:340px;background:#172b36;color:#fff;text-decoration:none;border-radius:12px;padding:13px 18px;font-weight:800;font-size:.92rem;">📊 دخول مركز ERP والمحاسبة الموحد</a>
+      </div>
+      <details style="margin-top:12px;background:#fff;border:1px solid #dfd7c7;border-radius:12px;padding:10px 12px;">
+        <summary style="cursor:pointer;font-weight:800;font-size:.82rem;color:#5c6b73;">📁 أرشيف الحسابات المحلية القديمة (محفوظ ولم يُحذف — للمراجعة فقط)</summary>
+        <div style="margin-top:10px;">
+
+      <div id="accountingTotals"></div>
+
+      <form class="panel" id="invoiceForm">
+        <h2>إصدار فاتورة جديدة</h2>
+        <p class="hint">أدخل بيانات الزبون والعمل والمبلغ والعملة لإصدار فاتورة مرقّمة وحفظها في حساباتك.</p>
+        <div class="two-col">
+          <div class="field">
+            <label for="invCustomerInput">اسم الزبون</label>
+            <input id="invCustomerInput" type="text" placeholder="مثال: أحمد علي" required />
+          </div>
+          <div class="field">
+            <label for="invPhoneInput">رقم الهاتف (اختياري)</label>
+            <input id="invPhoneInput" type="tel" placeholder="96777XXXXXXX" dir="ltr" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="invItemInput">وصف العمل / التصميم</label>
+          <input id="invItemInput" type="text" placeholder="مثال: لوحة كلادينج مع حروف ضوئية" required />
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="invTotalInput">إجمالي الفاتورة</label>
+            <input id="invTotalInput" type="number" min="0" step="0.01" placeholder="0" required />
+          </div>
+          <div class="field">
+            <label for="invCurrencyInput">العملة</label>
+            <select id="invCurrencyInput">
+              <option value="ر.ي">ريال يمني (ر.ي)</option>
+              <option value="ر.س">ريال سعودي (ر.س)</option>
+              <option value="$">دولار ($)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="invPaidInput">دفعة مقدّمة مسدّدة الآن (إن وجدت)</label>
+          <input id="invPaidInput" type="number" min="0" step="0.01" placeholder="0" />
+        </div>
+        <button type="submit" class="primary-btn">حفظ وإصدار الفاتورة</button>
+      </form>
+
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <h2 style="margin:0;">سجل الفواتير وسندات القبض</h2>
+          <button type="button" class="mini-btn accent" id="quickVoucherBtn">+ سند قبض</button>
+        </div>
+        <p class="hint">اضغط «+ سند قبض» لتسجيل دفعة جديدة من أي زبون، أو اختر «سند قبض» أسفل الفاتورة نفسها.</p>
+        <div id="invoicesList"></div>
+      </div>
+    
+        </div>
+      </details>
+    </section>
+
+    <section id="teamPortalView" class="view">
+      <div class="panel" style="border:1px solid #e8e2d8;border-radius:18px;padding:20px;background:#fff;max-width:760px;margin:14px auto;text-align:center;">
+        <div style="width:64px;height:64px;border-radius:18px;background:#f5f0e4;color:#8b6826;display:grid;place-items:center;font-size:1.8rem;margin:0 auto 12px;">👥</div>
+        <h2 style="margin:0 0 6px;">بوابة الموظفين وفريق العمل</h2>
+        <p class="hint" style="max-width:560px;margin:0 auto 14px;">هذه بوابة مستقلة للمصممين والصنّاع وأعضاء الفريق. تُفتح في تبويب منفصل حتى تبقى جلسة الدخول والصلاحيات منفصلة عن لوحة المدير.</p>
+        <a href="https://graceful-kitten-b8210c.netlify.app/" target="_blank" rel="noopener noreferrer" class="primary-btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px;padding:11px 22px;">فتح بوابة الموظفين</a>
+        <p class="hint" style="direction:ltr;margin:12px auto 0;font-size:.75rem;">graceful-kitten-b8210c.netlify.app</p>
+        <p class="hint" style="max-width:560px;margin:8px auto 0;">تُدار حسابات الفريق من Supabase، ولا تمنح عملية إنشاء الحساب صلاحية المصمم أو الصانع قبل تفعيل الدور من المدير.</p>
+      </div>
+    </section>
+    <section id="catalogView" class="view">
+      <div class="panel" style="border:2px solid #d8c08c;background:#fffdf8;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <h2 style="margin:0;">إدارة مجموعات الزبائن (غير محدودة)</h2>
+          <button type="button" id="openFullGalleryEditorBtn" style="border:1px solid #b48a3e;background:#172b36;color:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:800;font-size:.78rem;">🖼️ الانتقال إلى تعديل القوائم والأعمال</button>
+        </div>
+        <p class="hint">أضف أي مجموعة تريدها (فنادق، مطاعم، محلات، شركات، منازل، مستشفيات، مدارس...) ليختارها الزبون عند الدخول ويرى فقط ما يخصه.</p>
+        <div id="catGroupsList" style="display:grid;gap:8px;margin:10px 0;"></div>
+        <form id="catAddGroupForm" style="display:grid;gap:8px;border-top:1px dashed #d8c08c;padding-top:10px;">
+          <div style="display:grid;grid-template-columns:70px 1fr;gap:8px;">
+            <input id="catGrpIcon" maxlength="4" value="✨" placeholder="أيقونة" style="text-align:center;font-size:1.1rem;" />
+            <input id="catGrpName" maxlength="60" placeholder="اسم المجموعة (مثال: فنادق ومنتجعات)" required />
+          </div>
+          <input id="catGrpDesc" maxlength="120" placeholder="وصف مختصر يظهر للزبون (مثال: ديكورات استقبال ولوحات أرقام الغرف)" />
+          <input id="catGrpDailyTitle" maxlength="120" placeholder="عنوان فكرة اليوم لهذه المجموعة (اختياري)" />
+          <textarea id="catGrpDailyText" rows="2" maxlength="300" placeholder="نص فكرة اليوم أو الإعلان الخاص بهذه المجموعة (اختياري)"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="primary-btn" id="catGrpSubmitBtn" style="flex:1;">إضافة مجموعة جديدة</button>
+            <button type="button" id="catGrpCancelEditBtn" style="display:none;border:1px solid #ccc;background:#f5f5f5;color:#333;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;">إلغاء التعديل</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>إضافة عمل جديد بصورة حقيقية</h2>
+        <p class="hint">ارفع صورة حقيقية من جوالك (تُضغط تلقائياً لتبقى خفيفة وسريعة) أو الصق رابط صورة، وحدّد المجموعات التي سيظهر لها هذا العمل.</p>
+        <form id="catAddWorkForm" style="display:grid;gap:8px;">
+          <input id="catWorkTitle" maxlength="100" placeholder="اسم العمل (مثال: لوحة كلادينج فندق النخبة)" required />
+          <input id="catWorkMaterial" maxlength="80" placeholder="الخامة (مثال: كلادينج + حروف إستنلس مضيئة)" />
+          <input id="catWorkSpecs" maxlength="100" placeholder="المقاس أو التفاصيل الإضافية (مثال: 3م × 1.2م • إضاءة دافئة)" />
+          <textarea id="catWorkDesc" rows="2" maxlength="350" placeholder="وصف العمل ومميزاته..." required></textarea>
+          <label style="font-size:.8rem;font-weight:800;">صورة حقيقية من الهاتف:</label>
+          <input id="catWorkPhotoFile" type="file" accept="image/*" />
+          <input id="catWorkPhotoUrl" type="url" placeholder="أو الصق رابط صورة خارجية (https://...)" dir="ltr" />
+          <img id="catWorkPhotoPreview" alt="معاينة الصورة" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:10px;border:1px solid #ddd;" />
+          <div>
+            <div style="font-size:.8rem;font-weight:800;margin-bottom:5px;">وجّه هذا العمل للمجموعات التالية:</div>
+            <div id="catWorkGroupsChecks" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="primary-btn" id="catWorkSubmitBtn" style="flex:1;">حفظ العمل في المعرض</button>
+            <button type="button" id="catWorkCancelEditBtn" style="display:none;border:1px solid #c9c3b9;background:#f5f3ef;color:#37434a;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;">إلغاء التعديل</button>
+          </div>
+          <div id="catWorkFormStatus" class="hint" role="status" aria-live="polite"></div>
+          <label id="catWorkRemovePhotoWrap" style="display:none;font-size:.78rem;font-weight:700;color:#9a2f22;">
+            <input type="checkbox" id="catWorkRemovePhoto" style="width:auto;vertical-align:middle;"> إزالة الصورة الحالية عند حفظ التعديلات
+          </label>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>الأعمال المنشورة حالياً (<span id="catWorksCount">0</span>)</h2>
+        <div id="catWorksList" style="display:grid;gap:8px;margin-bottom:12px;"></div>
+        <button type="button" class="primary-btn" id="catPublishLiveBtn" style="width:100%;background:#0f5c80;margin-bottom:8px;">🚀 نشر المعرض مباشرة لتطبيق الزبائن (Supabase)</button>
+        <div id="catPublishLiveStatus" style="font-size:.78rem;font-weight:700;margin-bottom:8px;display:none"></div>
+        <button type="button" class="primary-btn" id="catExportJsonBtn" style="width:100%;background:#176b49;">تصدير ملف customer-content.json النهائي للنشر (بديل يدوي)</button>
+        <p class="hint" style="margin-top:8px;">احفظ التعديل أولاً، ثم استخدم «نشر المعرض مباشرة» لإرسال القائمة الحالية إلى جدول emperor_site_gallery في Supabase. ظهورها لدى الزبائن يتطلب أن تكون نسخة تطبيق الزبائن مهيأة لقراءة هذا الجدول. عند عدم تفعيل ذلك، استخدم تصدير <b>customer-content.json</b> وارفع الملف إلى Netlify كطريقة نشر يدوية.</p>
+      </div>
+    </section>
+
+    <section id="marketingView" class="view">
+      <div class="panel" style="border:2px solid #d8c08c;background:#fffdf8;">
+        <h2>مركز التسويق وإدارة وسائل التواصل الاجتماعي</h2>
+        <p class="hint">بنية معيارية موحدة لإعداد المنشور مرة واحدة ومعاينته وتكييفه لكل منصة. لا يتم أي نشر نهائي قبل موافقة الإدارة، وتُضاف تكاملات المنصات عبر واجهاتها الرسمية دون إعادة بناء التطبيق.</p>
+        <div class="mkt-channels">
+          <div class="mkt-channel-card"><div><strong>Facebook Page</strong><div class="hint" style="margin:0;">نص وصور وفيديو — عبر Meta Graph API الرسمي</div></div><span class="mkt-pill warn">بانتظار الربط الرسمي</span></div>
+          <div class="mkt-channel-card"><div><strong>Instagram Business</strong><div class="hint" style="margin:0;">صور وReels — عبر Meta Graph API الرسمي</div></div><span class="mkt-pill warn">بانتظار الربط الرسمي</span></div>
+          <div class="mkt-channel-card"><div><strong>WhatsApp Business</strong><div class="hint" style="margin:0;">قنوات ورسائل معتمدة — عبر Cloud API الرسمي</div></div><span class="mkt-pill warn">بانتظار الربط الرسمي</span></div>
+          <div class="mkt-channel-card"><div><strong>X (Twitter)</strong><div class="hint" style="margin:0;">منشورات قصيرة (280 حرفًا) — عبر X API الرسمي</div></div><span class="mkt-pill warn">بانتظار الربط الرسمي</span></div>
+        </div>
+      </div>
+
+      <form class="panel" id="mktPostForm">
+        <h2>إعداد منشور موحّد جديد</h2>
+        <div class="two-col">
+          <div class="field"><label for="mktTitle">عنوان المنشور / الحملة</label><input id="mktTitle" required maxlength="140" placeholder="مثال: عرض لوحات الكلادينج والحروف المضيئة"></div>
+          <div class="field"><label for="mktSchedule">جدولة النشر (اختياري)</label><input id="mktSchedule" type="datetime-local"></div>
+        </div>
+        <div class="field"><label for="mktBody">نص المنشور الأساسي</label><textarea id="mktBody" required maxlength="2200" placeholder="اكتب النص الأساسي وسيكيّفه النظام للمعاينة على كل منصة..."></textarea></div>
+        <div class="field"><label for="mktMediaUrl">رابط صورة أو فيديو (اختياري)</label><input id="mktMediaUrl" type="url" dir="ltr" placeholder="https://..."></div>
+        <div class="field">
+          <label>المنصات المستهدفة</label>
+          <div class="mkt-platforms-pick">
+            <label><input type="checkbox" name="mktPlatform" value="app_gallery" checked> واجهة التطبيق ومعرض الأعمال</label>
+            <label><input type="checkbox" name="mktPlatform" value="facebook" checked> Facebook</label>
+            <label><input type="checkbox" name="mktPlatform" value="instagram" checked> Instagram</label>
+            <label><input type="checkbox" name="mktPlatform" value="whatsapp" checked> WhatsApp</label>
+            <label><input type="checkbox" name="mktPlatform" value="x"> X (Twitter)</label>
+          </div>
+        </div>
+        <div class="two-col">
+          <button type="submit" class="primary-btn">حفظ كمسودة للمراجعة</button>
+          <a class="secondary-btn" href="https://graceful-kitten-b8210c.netlify.app/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">اقتراح نص بالذكاء الاصطناعي</a>
+        </div>
+      </form>
+
+      <div class="panel">
+        <h2>معاينة تكييف المنشور لكل منصة</h2>
+        <div class="mkt-preview-grid" id="mktLivePreview"></div>
+      </div>
+
+      <div class="panel">
+        <h2>سجل المسودات والجدولة وحالة النشر</h2>
+        <p class="hint">يُمنع تكرار المنشور عند إعادة المحاولة عبر مفتاح عدم التكرار (idempotencyKey). يظهر نجاح أو فشل كل منصة على حدة.</p>
+        <div id="mktPostsLog"></div>
+      </div>
+    </section>
+
+    <section id="adminView" class="view">
+      <div class="panel" style="border:2px solid #d8c08c;background:#fffdf8;">
+        <h2>البوت الذكي الوسيط &amp; بوابة الطلبات المركزية</h2>
+        <p class="hint"><b>أين يتواجد المساعد الذكي؟</b> يعمل المساعد الذكي الوسيط بأمان داخل <b>بوابة الفريق</b> (مرتبطًا بوظيفة Supabase Edge Function المسماة <code>emperor-ai</code> حتى لا تُكشف مفاتيح API في المتصفح). من هنا تنسّق بين الزبون والمصمم والصانع، وتلخّص الطلبات وتفحص النواقص.</p>
+        <div class="two-col" style="margin-top:8px;">
+          <a class="primary-btn" href="https://graceful-kitten-b8210c.netlify.app/#ai" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">فتح المساعد الذكي الوسيط</a>
+          <a class="secondary-btn" href="https://graceful-kitten-b8210c.netlify.app/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">فتح صندوق الطلبات والاستفسارات</a>
+        </div>
+      </div>
+
+      <div class="panel" style="border:2px solid #e9d39d;background:#fffaf0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <h2 style="margin:0;">طلبات الزبائن المحفوظة محليًا (صف الانتظار على هذا الجهاز)</h2>
+          <button type="button" class="mini-btn accent" id="refreshOutboxViewerBtn">تحديث القائمة</button>
+        </div>
+        <p class="hint" style="margin-top:6px;">إذا أرسل زبون طلبًا أثناء ضعف الاتصال أو قبل تفعيل SQL في Supabase، يظهر هنا فورًا مع سبب التأخير حتى لا يضيع أي طلب.</p>
+        <div id="adminLocalOutboxList" class="audit-list"></div>
+      </div>
+
+      <div class="panel" style="border:2px solid #245a7a;background:#f4f9fc;">
+        <h2>طلب دعم داخلي للإدارة &amp; إنشاء طلب نيابة عن زبون</h2>
+        <p class="hint">هذا السجل الداخلي منفصل تمامًا عن طلبات الزبائن المباشرة. عند إنشاء طلب نيابة عن زبون يُسجّل المصدر «الإدارة نيابة عن زبون» مع بقاء هويتك «المدير».</p>
+        <div class="two-col">
+          <button type="button" class="primary-btn" id="openInternalSupportBtn">تسجيل طلب دعم داخلي للإدارة</button>
+          <button type="button" class="secondary-btn" id="openOnBehalfBtn">إنشاء طلب نيابة عن زبون</button>
+        </div>
+        <div id="internalSupportList" class="audit-list"></div>
+      </div>
+
+      <div class="panel">
+        <h2>حماية بيانات الإدارة المحلية والترحيل الآمن</h2>
+        <p class="hint">الفواتير وسندات القبض والطلبات القديمة ما زالت محفوظة محليًا على هذا الجهاز. صدّر نسخة احتياطية قبل أي تغيير، ويمكن استعادتها لاحقًا من هذا القسم. لا يرفع النسخ الاحتياطي أي بيانات إلى الإنترنت.</p>
+        <div class="two-col">
+          <button type="button" class="primary-btn" id="backupAdminDataBtn">تنزيل نسخة احتياطية كاملة</button>
+          <div class="field" style="margin:0"><label for="restoreAdminDataInput">استعادة نسخة سابقة (JSON)</label><input type="file" id="restoreAdminDataInput" accept=".json,application/json"></div>
+        </div>
+        <div class="two-col" style="margin-top:8px;">
+          <button type="button" class="secondary-btn" id="exportMigrationV2Btn">تصدير حزمة ترحيل آمنة (v2 + SHA-256)</button>
+          <button type="button" class="secondary-btn" id="verifyLocalIntegrityBtn">فحص سلامة البيانات المحلية</button>
+        </div>
+        <p class="hint" id="localIntegrityResult" style="margin-top:8px;"></p>
+      </div>
+
+      <div class="panel">
+        <h2>سجل التدقيق ومراقبة الأخطاء (الإصدار 2.0.0)</h2>
+        <p class="hint">يُوثق إجراءات الإدارة والمعاينة والنسخ الاحتياطي والترحيل دون حفظ أي مفاتيح سرية أو كلمات مرور.</p>
+        <div id="adminAuditList" class="audit-list"></div>
+      </div>
+
+      <div class="panel" style="border:2px solid #d8c08c;background:#fffdf8;">
+        <h2>نشر المحتوى في تطبيق الزبائن</h2>
+        <p class="hint">هذا الزر يصدر الفئات والتصاميم والتنبيهات ورقم التواصل فقط. لا يصدر الفواتير أو الحسابات أو طلبات الزبائن أو بيانات العاملين.</p>
+        <button type="button" class="primary-btn" id="exportCustomerContentBtn">تصدير محتوى تطبيق الزبائن</button>
+        <p class="hint" style="margin-top:8px;">هذا مسار نشر يدوي احتياطي: ارفع ملف <b>customer-content.json</b> إلى مسار تطبيق الزبائن في Netlify، وتحقق من أن نسخة الزبائن تقرأ الملف من ذلك المسار.</p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <strong id="statIdeas">0</strong>
+          <span>إجمالي الأفكار</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statRequests">0</strong>
+          <span>طلبات الزبائن</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statSaved">0</strong>
+          <span>المحفوظة</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>طلبات الزبائن الواردة</h2>
+        <p class="hint">هذا سجل الطلبات المحلي القديم المحفوظ على هذا الجهاز فقط. الاستفسارات الجديدة التي يرسلها الزبائن من الواجهة العامة تظهر في بوابة الفريق المركزية.</p>
+        <div id="requestsList"></div>
+      </div>
+
+      <form class="panel" id="settingsForm">
+        <h2>إعدادات التواصل (واتساب)</h2>
+        <p class="hint">أدخل رقم واتساب الإمبراطور مع رمز الدولة (مثال: 967770000000) لتفعيل إرسال طلبات الزبائن إليك مباشرةً.</p>
+        <div class="field">
+          <label for="whatsappInput">رقم واتساب</label>
+          <input id="whatsappInput" type="tel" placeholder="967773009047" dir="ltr" />
+        </div>
+        <button type="submit" class="primary-btn">حفظ رقم الواتساب</button>
+      </form>
+
+      <form class="panel" id="alertForm">
+        <h2>تحديث تنبيه اليوم</h2>
+        <p class="hint">اختر الفئة المستهدفة واكتب التنبيه ليظهر فورًا في أعلى واجهة الزبون.</p>
+        <div class="field">
+          <label for="alertGroupInput">الفئة المستهدفة</label>
+          <select id="alertGroupInput"></select>
+        </div>
+        <div class="field">
+          <label for="alertTitleInput">عنوان التنبيه</label>
+          <input id="alertTitleInput" type="text" placeholder="مثال: فكرة اليوم — لوحة محل مضاءة" required />
+        </div>
+        <div class="field">
+          <label for="alertTextInput">نص التنبيه</label>
+          <textarea id="alertTextInput" placeholder="اكتب وصفًا قصيرًا يشجّع الزبون على الفكرة..." required></textarea>
+        </div>
+        <button type="submit" class="primary-btn">نشر التنبيه اليومي</button>
+      </form>
+
+      <form class="panel" id="ideaForm">
+        <h2>إضافة فكرة ديكور جديدة</h2>
+        <p class="hint">أضف تصميم CNC جديد وحدّد فئته وخامته ليظهر ضمن البطاقات.</p>
+        <div class="field">
+          <label for="ideaTitleInput">اسم الفكرة</label>
+          <input id="ideaTitleInput" type="text" placeholder="مثال: ساعة حائط خشبية مفرّغة" required />
+        </div>
+        <div class="field">
+          <label for="ideaGroupInput">الفئة</label>
+          <select id="ideaGroupInput"></select>
+        </div>
+        <div class="field">
+          <label for="ideaMaterialInput">الخامة المقترحة</label>
+          <input id="ideaMaterialInput" type="text" placeholder="مثال: كلادينج / حروف ضوئية / معدن / جلد / خشب" required />
+        </div>
+        <div class="field">
+          <label for="ideaPatternInput">نمط النقش التجريبي</label>
+          <select id="ideaPatternInput">
+            <option value="arch">أقواس وزخارف معمارية</option>
+            <option value="wave">موجات انسيابية</option>
+            <option value="diamond">معينات هندسية</option>
+            <option value="leaf">دوائر ونقش نباتي</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ideaFileUrlInput">رابط ملف التصميم (اختياري — Drive / PDF / DXF)</label>
+          <input id="ideaFileUrlInput" type="url" placeholder="https://..." dir="ltr" />
+        </div>
+        <div class="field">
+          <label for="ideaDescInput">وصف مختصر</label>
+          <textarea id="ideaDescInput" placeholder="وضّح أين تُستخدم الفكرة وما الذي يميّزها..." required></textarea>
+        </div>
+        <button type="submit" class="primary-btn">إضافة الفكرة للتطبيق</button>
+      </form>
+
+      <button type="button" class="secondary-btn" id="resetBtn">استعادة البيانات التجريبية الافتراضية</button>
+    </section>
+  </div>
+
+  <!-- Assistant Chat Modal -->
+  <div class="modal-backdrop" id="chatBackdrop" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+    <div class="chat-modal">
+      <div class="chat-header">
+        <div>
+          <h3 id="chatTitle">المساعد الذكي (نموذج أوّلي)</h3>
+          <small id="chatSubtitle"></small>
+        </div>
+        <button type="button" class="close-btn" id="closeChatBtn" aria-label="إغلاق">×</button>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="quick-chips" id="quickChips">
+        <button type="button" class="chip-btn" data-prompt="أريد مقاسات مقترحة">أريد مقاسات مقترحة</button>
+        <button type="button" class="chip-btn" data-prompt="أرسل ملف CNC (تجريبي)">أرسل ملف CNC</button>
+        <button type="button" class="chip-btn" data-prompt="ما التفاصيل المطلوبة للتنفيذ؟">متطلبات التنفيذ</button>
+        <button type="button" class="chip-btn" data-prompt="أريد التواصل مع صانع أو المشرف">تواصل مع المشرف</button>
+        <button type="button" class="chip-btn" id="sendWhatsappBtn">إرسال عبر واتساب</button>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" type="text" placeholder="اكتب سؤالك عن هذه الفكرة..." />
+        <button type="submit">إرسال</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Payment Voucher Modal -->
+  <div class="modal-backdrop" id="payBackdrop" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="chat-modal" style="max-height: auto;">
+      <div class="chat-header">
+        <div>
+          <h3 id="payModalTitle">إصدار سند قبض</h3>
+          <small id="payModalSubtitle"></small>
+        </div>
+        <button type="button" class="close-btn" id="closePayBtn" aria-label="إغلاق">×</button>
+      </div>
+      <form id="payForm" style="padding: 16px;">
+        <div class="field" id="payInvSelectWrap" style="display:none;">
+          <label for="payInvSelect">اختر الفاتورة</label>
+          <select id="payInvSelect"></select>
+        </div>
+        <div class="field">
+          <label for="payAmountInput">المبلغ المستلم</label>
+          <input id="payAmountInput" type="number" min="0.01" step="0.01" required />
+        </div>
+        <div class="field">
+          <label for="payNoteInput">البيان / طريقة الدفع (اختياري)</label>
+          <input id="payNoteInput" type="text" placeholder="مثال: نقدًا / حوالة / دفعة أخيرة" />
+        </div>
+        <button type="submit" class="primary-btn">حفظ السند وتحديث الحساب</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden Printable Invoice / Receipt Template -->
+  <div id="printSheet"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "cnc_decor_app_v8";
+    const DEFAULT_WHATSAPP = "967773009047";
+
+    const DEFAULT_GROUPS = [
+      {
+        id: "homes",
+        name: "ديكورات منازل وشخصي",
+        dailyTitle: "فكرة اليوم للمنازل: جدارية مدخل بنقش CNC",
+        dailyText: "لوح ديكوري مفرّغ بلون خشب الجوز مع إضاءة مخفية دافئة يضيف لمسة ترحيب أنيقة عند مدخل البيت أو المجلس."
+      },
+      {
+        id: "signage",
+        name: "لوحات ودعاية وإعلان",
+        dailyTitle: "فكرة اليوم للوحات: كلادينج مع حروف ضوئية بارزة",
+        dailyText: "ننفّذ واجهة المحل من ألواح الكلادينج مع حروف بارزة ومضيئة تبرز اسمك بوضوح ليلًا ونهارًا."
+      },
+      {
+        id: "laser",
+        name: "حفر ليزر ونحت",
+        dailyTitle: "فكرة اليوم لليزر: نحت على الساعات والأقلام والميداليات",
+        dailyText: "نحت دقيق بالليزر على المعادن والخامات غير المعدنية لإضافة اسمك أو شعارك على الساعات، الأقلام، والميداليات."
+      },
+      {
+        id: "gifts",
+        name: "تحف وهدايا مخصّصة",
+        dailyTitle: "فكرة اليوم للتحف: هدية شخصية بطبقات خشب وأكريليك",
+        dailyText: "نصمّم تحفًا فنية وهدايا وتذكارات مخصّصة حسب طلبك باستخدام قص CNC والنحت بالليزر."
+      }
+    ];
+
+    const DEFAULT_IDEAS = [
+      {
+        id: "h1",
+        group: "homes",
+        title: "بارتشن صالة بنقش نباتي",
+        material: "خشب طبيعي / MDF",
+        desc: "يفصل مجلس الضيوف عن الصالة اليومية بشكل عصري ويسمح بمرور الضوء.",
+        bg: "#e9f0ea",
+        stroke: "#3c6e47",
+        pattern: "leaf"
+      },
+      {
+        id: "h2",
+        group: "homes",
+        title: "جدارية أو خلفية تلفاز مفرّغة",
+        material: "MDF 18 ملم",
+        desc: "أقواس متناسقة تضيف فخامة وعمقًا بصريًا لغرف النوم والمعيشة والمداخل.",
+        bg: "#f1ece6",
+        stroke: "#6c584c",
+        pattern: "arch"
+      },
+      {
+        id: "sg1",
+        group: "signage",
+        title: "لوحة إعلانية كلادينج بحروف ضوئية",
+        material: "كلادينج + حروف LED",
+        desc: "تصميم وتنفيذ لوحات المحلات التجارية والواجهات بحروف ضوئية واضحة وأنيقة.",
+        bg: "#e6edf5",
+        stroke: "#2d5a88",
+        pattern: "diamond"
+      },
+      {
+        id: "sg2",
+        group: "signage",
+        title: "حروف بارزة مجسّمة للشعارات",
+        material: "أكريليك + إستنلس / زنكور",
+        desc: "حروف بارزة ثلاثية الأبعاد للواجهات الخارجية أو مكاتب الاستقبال الداخلية.",
+        bg: "#f3e6d8",
+        stroke: "#9a5b2c",
+        pattern: "wave"
+      },
+      {
+        id: "l1",
+        group: "laser",
+        title: "ميداليات منحوتة وأقلام بالاسم",
+        material: "معدن / خشب / جلد",
+        desc: "حفر ليزر دقيق للميداليات والأقلام الدعائية والهدايا الشخصية بأسماء أو شعارات.",
+        bg: "#eceff1",
+        stroke: "#37474f",
+        pattern: "diamond"
+      },
+      {
+        id: "l2",
+        group: "laser",
+        title: "نحت على الساعات وخامات متنوعة",
+        material: "معادن وغير معادن",
+        desc: "نحت شخصي وفني على الساعات، الأكسسوارات، الزجاج، والجلد بدقة عالية.",
+        bg: "#f4ebe1",
+        stroke: "#7c5233",
+        pattern: "leaf"
+      },
+      {
+        id: "g1",
+        group: "gifts",
+        title: "تحفة مكتبية ودروع تذكارية",
+        material: "أكريليك شفاف + خشب",
+        desc: "تصنيع تحف وهدايا تذكارية فاخرة للمناسبات والأفراد والشركات.",
+        bg: "#f7eedd",
+        stroke: "#a47128",
+        pattern: "diamond"
+      },
+      {
+        id: "g2",
+        group: "gifts",
+        title: "لوحة فنية ثلاثية الأبعاد",
+        material: "خشب طبقات رقيق",
+        desc: "تصميم موجي متدرّج يخلق ظلًا جماليًا رائعًا كتحفة جدارية أو هدية مميزة.",
+        bg: "#ede7f6",
+        stroke: "#5c4b8a",
+        pattern: "wave"
+      }
+    ];
+
+    const PATTERN_STYLES = {
+      arch: { bg: "#f1ece6", stroke: "#6c584c" },
+      wave: { bg: "#f3e6d8", stroke: "#9a5b2c" },
+      diamond: { bg: "#e6edf5", stroke: "#2d5a88" },
+      leaf: { bg: "#e9f0ea", stroke: "#3c6e47" }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.groups) && Array.isArray(parsed.ideas)) {
+            return {
+              groups: parsed.groups,
+              ideas: parsed.ideas,
+              savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
+              requests: Array.isArray(parsed.requests) ? parsed.requests : [],
+              whatsappPhone: typeof parsed.whatsappPhone === "string" && parsed.whatsappPhone.trim() ? parsed.whatsappPhone : DEFAULT_WHATSAPP,
+              invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
+              staff: Array.isArray(parsed.staff) ? parsed.staff : [],
+              nextInvNum: typeof parsed.nextInvNum === "number" ? parsed.nextInvNum : 1001
+            };
+          }
+        }
+      } catch (_) {}
+      return {
+        groups: DEFAULT_GROUPS.map(g => ({ ...g })),
+        ideas: DEFAULT_IDEAS.map(i => ({ ...i })),
+        savedIds: [],
+        requests: [],
+        whatsappPhone: DEFAULT_WHATSAPP,
+        invoices: [],
+        staff: [],
+        nextInvNum: 1001
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          groups: state.groups,
+          ideas: state.ideas,
+          savedIds: Array.from(savedIds),
+          requests: state.requests,
+          whatsappPhone: state.whatsappPhone || "",
+          invoices: state.invoices,
+          staff: Array.isArray(state.staff) ? state.staff : [],
+          nextInvNum: state.nextInvNum || 1001
+        }));
+      } catch (_) {}
+    }
+
+    let state = loadState();
+    let activeGroup = "all";
+    let activeTab = "customer";
+    let savedIds = new Set(state.savedIds);
+    let craftSearchQuery = "";
+    let currentChatIdea = null;
+    let currentPayInvId = null;
+    let chatHistory = [];
+    let toastTimer = null;
+    let deferredInstallPrompt = null;
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function getPatternSvg(type, stroke) {
+      if (type === "wave") {
+        return `<svg width="220" height="80" viewBox="0 0 220 80" fill="none" stroke="${stroke}" stroke-width="2.5">
+          <path d="M0 20 Q27.5 0 55 20 T110 20 T165 20 T220 20"/>
+          <path d="M0 40 Q27.5 20 55 40 T110 40 T165 40 T220 40"/>
+          <path d="M0 60 Q27.5 40 55 60 T110 60 T165 60 T220 60"/>
+        </svg>`;
+      }
+      if (type === "diamond") {
+        return `<svg width="220" height="80" viewBox="0 0 220 80" fill="none" stroke="${stroke}" stroke-width="2.2">
+          <polygon points="30,10 60,40 30,70 0,40"/>
+          <polygon points="90,10 120,40 90,70 60,40"/>
+          <polygon points="150,10 180,40 150,70 120,40"/>
+          <polygon points="210,10 240,40 210,70 180,40"/>
+        </svg>`;
+      }
+      if (type === "leaf") {
+        return `<svg width="200" height="80" viewBox="0 0 200 80" fill="none" stroke="${stroke}" stroke-width="2.2">
+          <circle cx="50" cy="40" r="24"/>
+          <circle cx="100" cy="40" r="24"/>
+          <circle cx="150" cy="40" r="24"/>
+          <line x1="20" y1="40" x2="180" y2="40"/>
+        </svg>`;
+      }
+      return `<svg width="200" height="80" viewBox="0 0 200 80" fill="none" stroke="${stroke}" stroke-width="2.2">
+        <path d="M30 72 V36 A20 20 0 0 1 70 36 V72"/>
+        <path d="M80 72 V24 A20 20 0 0 1 120 24 V72"/>
+        <path d="M130 72 V36 A20 20 0 0 1 170 36 V72"/>
+      </svg>`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function populateAdminSelects() {
+      const optionsHtml = state.groups
+        .map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`)
+        .join("");
+      const alertSelect = document.getElementById("alertGroupInput");
+      const ideaSelect = document.getElementById("ideaGroupInput");
+      const prevAlertVal = alertSelect.value;
+      const prevIdeaVal = ideaSelect.value;
+      alertSelect.innerHTML = optionsHtml;
+      ideaSelect.innerHTML = optionsHtml;
+      if (prevAlertVal) alertSelect.value = prevAlertVal;
+      if (prevIdeaVal) ideaSelect.value = prevIdeaVal;
+    }
+
+    function statusClass(status) {
+      if (status === "قيد التنفيذ") return "in-progress";
+      if (status === "مكتمل") return "done";
+      return "";
+    }
+
+    function renderRequests() {
+      const el = document.getElementById("requestsList");
+      if (state.requests.length === 0) {
+        el.innerHTML = `<p class="empty-note">لا توجد طلبات بعد. جرّب فتح المساعد الذكي من أي فكرة في تبويب «الزبائن» وطلب ملف أو تواصل.</p>`;
+        return;
+      }
+      el.innerHTML = state.requests.map(req => {
+        const st = req.status || "جديد";
+        return `
+          <div class="request-item">
+            <strong>${escapeHtml(req.ideaTitle)}</strong>
+            <span>${escapeHtml(req.action)}</span>
+            <small>${escapeHtml(req.material)} • ${escapeHtml(req.time)}</small>
+            <span class="status-pill ${statusClass(st)}">${escapeHtml(st)}</span>
+            <div class="req-actions">
+              <button type="button" class="mini-btn accent" data-make-inv="${req.id}">إصدار فاتورة لهذا الطلب</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCraftsmanView() {
+      const reqEl = document.getElementById("craftRequestsList");
+      if (state.requests.length === 0) {
+        reqEl.innerHTML = `<p class="empty-note">لا توجد طلبات واردة حاليًا. عندما يطلب زبون ملفًا أو تواصلًا عبر المساعد الذكي سيظهر هنا للصانع.</p>`;
+      } else {
+        reqEl.innerHTML = state.requests.map(req => {
+          const st = req.status || "جديد";
+          return `
+            <div class="request-item">
+              <strong>${escapeHtml(req.ideaTitle)}</strong>
+              <span>${escapeHtml(req.action)}</span>
+              <small>${escapeHtml(req.material)} • ${escapeHtml(req.time)}</small>
+              <span class="status-pill ${statusClass(st)}">${escapeHtml(st)}</span>
+              <div class="req-actions">
+                ${st === "جديد" ? `<button type="button" class="mini-btn accent" data-req-id="${req.id}" data-next="قيد التنفيذ">استلام الطلب</button>` : ""}
+                ${st === "قيد التنفيذ" ? `<button type="button" class="mini-btn accent" data-req-id="${req.id}" data-next="مكتمل">تحديد كمكتمل</button>` : ""}
+                ${st === "مكتمل" ? `<button type="button" class="mini-btn" data-req-id="${req.id}" data-next="جديد">إعادة فتح</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const ideasEl = document.getElementById("craftIdeasList");
+      const q = craftSearchQuery.trim().toLowerCase();
+      const matched = state.ideas.filter(item => {
+        if (!q) return true;
+        return item.title.toLowerCase().includes(q)
+          || item.material.toLowerCase().includes(q)
+          || item.desc.toLowerCase().includes(q);
+      });
+
+      if (matched.length === 0) {
+        ideasEl.innerHTML = `<p class="empty-note">لا توجد أفكار تطابق كلمة البحث.</p>`;
+      } else {
+        ideasEl.innerHTML = matched.map(item => `
+          <div class="craft-idea-row">
+            <div>
+              <strong>${escapeHtml(item.title)}</strong>
+              <small>${escapeHtml(item.material)}</small>
+            </div>
+            <button type="button" class="mini-btn accent" data-share-id="${item.id}">إرسال للزبون</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderChat() {
+      const container = document.getElementById("chatMessages");
+      container.innerHTML = chatHistory.map(m => `
+        <div class="msg ${m.sender}">${escapeHtml(m.text)}</div>
+      `).join("");
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function openChat(idea) {
+      currentChatIdea = idea;
+      const groupName = (state.groups.find(g => g.id === idea.group) || {}).name || "عام";
+      document.getElementById("chatSubtitle").textContent = `${idea.title} • ${idea.material}`;
+      chatHistory = [
+        {
+          sender: "bot",
+          text: `أهلًا بك! أنا المساعد الذكي لـ «الإمبراطور لصناعة الإعلان والديكور» — بخصوص «${idea.title}» (${groupName}).\nالخامة المقترحة: ${idea.material}.\nكيف أقدر أساعدك اليوم؟`
+        }
+      ];
+      renderChat();
+      document.getElementById("chatBackdrop").classList.add("open");
+    }
+
+    function closeChat() {
+      document.getElementById("chatBackdrop").classList.remove("open");
+      currentChatIdea = null;
+    }
+
+    function recordRequest(idea, action) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      state.requests.unshift({
+        id: "req_" + Date.now(),
+        ideaTitle: idea.title,
+        material: idea.material,
+        action,
+        status: "جديد",
+        time: timeStr
+      });
+      if (state.requests.length > 20) state.requests.length = 20;
+      saveState();
+      render();
+    }
+
+    function handleUserChat(userText) {
+      if (!currentChatIdea || !userText.trim()) return;
+      const text = userText.trim();
+      chatHistory.push({ sender: "user", text });
+
+      let reply = "";
+      if (text.includes("مقاس")) {
+        if (currentChatIdea.group === "laser") {
+          reply = "في الحفر والنحت بالليزر (ميداليات، أقلام، ساعات...) نضبط المقاس بدقة حسب القطعة نفسها.\nأخبرني بنوع الخامة (معدنية أو غير معدنية) والنص أو الشعار المطلوب.";
+        } else if (currentChatIdea.group === "gifts") {
+          reply = "المقاسات الشائعة للتحف والهدايا: 20×30 سم أو 30×40 سم أو 40×60 سم.\nأخبرني بالمناسبة أو المساحة لأقترح الأنسب لك.";
+        } else if (currentChatIdea.group === "signage") {
+          reply = "لوحات الكلادينج والحروف البارزة والضوئية تُفصَّل حسب عرض وارتفاع واجهة المحل.\nأرسل مقاس الواجهة التقريبي لأجهز لك التصور.";
+        } else {
+          reply = "مقاس لوح CNC القياسي عادةً 122×244 سم (أو يُقصّ حسب مساحة الجدار/المدخل).\nما هو عرض وارتفاع المكان لديك؟";
+        }
+      } else if (text.includes("ملف")) {
+        recordRequest(currentChatIdea, "طلب ملف CNC / تصميم");
+        if (currentChatIdea.fileUrl) {
+          reply = `تم تسجيل طلبك ✓\nهذا هو رابط ملف التصميم لفكرة «${currentChatIdea.title}»:\n${currentChatIdea.fileUrl}`;
+        } else {
+          reply = `تم تسجيل طلب ملف التصميم لفكرة «${currentChatIdea.title}» ✓\nلا يوجد رابط ملف مرفق بهذه الفكرة بعد؛ يمكنك إضافته من «الإدارة» → «إضافة فكرة ديكور جديدة» ليرسله المساعد للزبون فورًا.`;
+        }
+        showToast("تم تسجيل طلب الملف في الإدارة");
+      } else if (text.includes("المشرف") || text.includes("صانع") || text.includes("تواصل")) {
+        recordRequest(currentChatIdea, "طلب تواصل مع الصانع / المشرف");
+        reply = "تم تحويل طلبك إلى «لوحة الإدارة» ليقوم المشرف أو الصانع المختص بالتواصل معك قريبًا ومتابعة التفاصيل معك ✓";
+        showToast("تم إرسال طلب التواصل إلى لوحة الإدارة");
+      } else if (text.includes("تفاصيل") || text.includes("متطلبات")) {
+        reply = `لتنفيذ «${currentChatIdea.title}» نحتاج عادةً إلى:\n1) المقاس المطلوب (عرض × ارتفاع)\n2) نوع الخامة المفضلة (مثل ${currentChatIdea.material})\n3) هل ترغب بإضافة إضاءة مخفية أو حفر اسم/شعار؟`;
+      } else {
+        reply = `وصلني سؤالك بخصوص «${currentChatIdea.title}».\nهذا رد تجريبي من نموذج المساعد الذكي؛ يمكنك الآن الضغط على «أرسل ملف CNC» أو «تواصل مع المشرف» لتسجيل طلبك مباشرة في لوحة الإدارة.`;
+      }
+
+      chatHistory.push({ sender: "bot", text: reply });
+      renderChat();
+    }
+
+    function calcInvoicePaid(inv) {
+      return (inv.vouchers || []).reduce((sum, v) => sum + Number(v.amount || 0), 0);
+    }
+
+    function formatMoney(val, currency) {
+      const n = Number(val || 0);
+      const formatted = Number.isInteger(n) ? String(n) : n.toFixed(2);
+      return `${formatted} ${currency}`;
+    }
+
+    function invStatus(inv) {
+      const paid = calcInvoicePaid(inv);
+      const total = Number(inv.total || 0);
+      if (total > 0 && paid >= total) return { label: "مسددة", cls: "done" };
+      if (paid > 0) return { label: "سداد جزئي", cls: "in-progress" };
+      return { label: "غير مسددة", cls: "" };
+    }
+
+    function renderAccounting() {
+      const totalsEl = document.getElementById("accountingTotals");
+      const listEl = document.getElementById("invoicesList");
+
+      if (!state.invoices || state.invoices.length === 0) {
+        totalsEl.innerHTML = "";
+        listEl.innerHTML = `<p class="empty-note">لا توجد فواتير بعد. أضف أول فاتورة من النموذج أعلاه أو حوّل طلبًا من تبويب «الإدارة» إلى فاتورة.</p>`;
+        return;
+      }
+
+      const byCur = {};
+      state.invoices.forEach(inv => {
+        const cur = inv.currency || "ر.ي";
+        if (!byCur[cur]) byCur[cur] = { total: 0, paid: 0 };
+        byCur[cur].total += Number(inv.total || 0);
+        byCur[cur].paid += calcInvoicePaid(inv);
+      });
+
+      totalsEl.innerHTML = Object.keys(byCur).map(cur => {
+        const t = byCur[cur].total;
+        const p = byCur[cur].paid;
+        const r = Math.max(0, t - p);
+        return `
+          <div class="currency-summary">
+            <h3>ملخص الحسابات (${escapeHtml(cur)})</h3>
+            <div class="stats-row" style="margin-bottom:0;">
+              <div class="stat-box">
+                <strong>${formatMoney(t, "")}</strong>
+                <span>إجمالي الفواتير</span>
+              </div>
+              <div class="stat-box">
+                <strong style="color:var(--saved);">${formatMoney(p, "")}</strong>
+                <span>المقبوض</span>
+              </div>
+              <div class="stat-box">
+                <strong style="color:#a83c32;">${formatMoney(r, "")}</strong>
+                <span>المتبقي</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.innerHTML = state.invoices.map(inv => {
+        const total = Number(inv.total || 0);
+        const paid = calcInvoicePaid(inv);
+        const remain = Math.max(0, total - paid);
+        const st = invStatus(inv);
+        const vouchersHtml = (inv.vouchers || []).length
+          ? `<div class="voucher-list">
+              <strong>سندات القبض:</strong>
+              ${inv.vouchers.map(v => `
+                <div class="voucher-row">
+                  <span>${escapeHtml(v.number)} • ${escapeHtml(v.date)} ${v.note ? "• " + escapeHtml(v.note) : ""}</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <strong>${formatMoney(v.amount, inv.currency)}</strong>
+                    <button type="button" class="mini-btn" data-print-voucher="${inv.id}|${v.id}">PDF</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>`
+          : "";
+        return `
+          <div class="inv-card">
+            <div class="inv-head">
+              <span class="inv-num">${escapeHtml(inv.number)}</span>
+              <span class="status-pill ${st.cls}" style="margin-top:0;">${st.label}</span>
+            </div>
+            <strong>${escapeHtml(inv.customer)}</strong>
+            <div style="font-size:0.82rem;color:var(--muted);">${escapeHtml(inv.item)} • ${escapeHtml(inv.date)}</div>
+            <div class="inv-amounts">
+              <div><strong>${formatMoney(total, inv.currency)}</strong>الإجمالي</div>
+              <div><strong class="paid">${formatMoney(paid, inv.currency)}</strong>المسدّد</div>
+              <div><strong class="remain">${formatMoney(remain, inv.currency)}</strong>المتبقي</div>
+            </div>
+            <div class="req-actions" style="flex-wrap:wrap;">
+              ${remain > 0 ? `<button type="button" class="mini-btn accent" data-pay-inv="${inv.id}">سند قبض</button>` : ""}
+              <button type="button" class="mini-btn" data-print-inv="${inv.id}">فاتورة PDF / طباعة</button>
+              <button type="button" class="mini-btn" data-wa-inv="${inv.id}">واتساب</button>
+            </div>
+            ${vouchersHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function printDocument(htmlContent) {
+      const sheet = document.getElementById("printSheet");
+      sheet.innerHTML = htmlContent;
+      window.print();
+    }
+
+    function printInvoicePdf(inv) {
+      const total = Number(inv.total || 0);
+      const paid = calcInvoicePaid(inv);
+      const remain = Math.max(0, total - paid);
+      const st = invStatus(inv);
+      printDocument(`
+        <div class="print-box">
+          <div class="print-head">
+            <div>
+              <h2 style="margin:0;">الإمبراطور لصناعة الإعلان والديكور</h2>
+              <div style="font-size:0.86rem;color:#555;">هاتف / واتساب: +${escapeHtml(state.whatsappPhone || DEFAULT_WHATSAPP)}</div>
+            </div>
+            <div style="text-align:left;">
+              <strong>فاتورة عمل</strong><br/>
+              <span>${escapeHtml(inv.number)}</span><br/>
+              <span style="font-size:0.82rem;color:#555;">${escapeHtml(inv.date)}</span>
+            </div>
+          </div>
+          <p><strong>اسم الزبون:</strong> ${escapeHtml(inv.customer)} ${inv.phone ? `— <span dir="ltr">${escapeHtml(inv.phone)}</span>` : ""}</p>
+          <table class="print-table">
+            <thead>
+              <tr><th>البيان / العمل المطلوب</th><th>المبلغ</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>${escapeHtml(inv.item)}</td><td>${formatMoney(total, inv.currency)}</td></tr>
+              <tr><td><strong>إجمالي المسدّد (سندات القبض)</strong></td><td>${formatMoney(paid, inv.currency)}</td></tr>
+              <tr><td><strong>المتبقي</strong></td><td><strong>${formatMoney(remain, inv.currency)}</strong></td></tr>
+            </tbody>
+          </table>
+          <p><strong>حالة الفاتورة:</strong> ${st.label}</p>
+          <div class="print-footer">
+            <span>توقيع المحل / الإمبراطور</span>
+            <span>توقيع المستلم</span>
+          </div>
+        </div>
+      `);
+    }
+
+    function printVoucherPdf(inv, voucher) {
+      const paid = calcInvoicePaid(inv);
+      const remain = Math.max(0, Number(inv.total || 0) - paid);
+      printDocument(`
+        <div class="print-box">
+          <div class="print-head">
+            <div>
+              <h2 style="margin:0;">الإمبراطور لصناعة الإعلان والديكور</h2>
+              <div style="font-size:0.86rem;color:#555;">هاتف / واتساب: +${escapeHtml(state.whatsappPhone || DEFAULT_WHATSAPP)}</div>
+            </div>
+            <div style="text-align:left;">
+              <strong>سند قبض</strong><br/>
+              <span>${escapeHtml(voucher.number)}</span><br/>
+              <span style="font-size:0.82rem;color:#555;">${escapeHtml(voucher.date)}</span>
+            </div>
+          </div>
+          <p><strong>استلمنا من السيد /</strong> ${escapeHtml(inv.customer)}</p>
+          <p><strong>مبلغًا وقدره:</strong> <strong>${formatMoney(voucher.amount, inv.currency)}</strong></p>
+          <p><strong>وذلك مقابل:</strong> فاتورة رقم ${escapeHtml(inv.number)} — ${escapeHtml(inv.item)} ${voucher.note ? "(" + escapeHtml(voucher.note) + ")" : ""}</p>
+          <table class="print-table">
+            <thead>
+              <tr><th>إجمالي الفاتورة</th><th>إجمالي المسدّد</th><th>المتبقي بعد السند</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${formatMoney(inv.total, inv.currency)}</td>
+                <td>${formatMoney(paid, inv.currency)}</td>
+                <td><strong>${formatMoney(remain, inv.currency)}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="print-footer">
+            <span>توقيع المستلم (الإمبراطور)</span>
+            <span>توقيع الزبون</span>
+          </div>
+        </div>
+      `);
+    }
+
+    function openPayModal(inv) {
+      const selectWrap = document.getElementById("payInvSelectWrap");
+      const selectEl = document.getElementById("payInvSelect");
+
+      if (inv) {
+        currentPayInvId = inv.id;
+        selectWrap.style.display = "none";
+        const remain = Math.max(0, Number(inv.total || 0) - calcInvoicePaid(inv));
+        document.getElementById("payModalSubtitle").textContent = `${inv.number} • ${inv.customer} (المتبقي: ${formatMoney(remain, inv.currency)})`;
+        document.getElementById("payAmountInput").value = remain > 0 ? remain : "";
+      } else {
+        const unpaid = (state.invoices || []).filter(i => Number(i.total || 0) > calcInvoicePaid(i));
+        if (unpaid.length === 0) {
+          showToast("أنشئ فاتورة أولًا لتتمكن من إصدار سند قبض لها");
+          document.getElementById("invCustomerInput").focus();
+          return;
+        }
+        selectEl.innerHTML = unpaid.map(i => {
+          const rem = Math.max(0, Number(i.total || 0) - calcInvoicePaid(i));
+          return `<option value="${i.id}">${escapeHtml(i.number)} — ${escapeHtml(i.customer)} (المتبقي: ${formatMoney(rem, i.currency)})</option>`;
+        }).join("");
+        selectWrap.style.display = "block";
+        currentPayInvId = unpaid[0].id;
+        const firstRem = Math.max(0, Number(unpaid[0].total || 0) - calcInvoicePaid(unpaid[0]));
+        document.getElementById("payModalSubtitle").textContent = "اختر الفاتورة وأدخل المبلغ المستلم";
+        document.getElementById("payAmountInput").value = firstRem;
+      }
+
+      document.getElementById("payNoteInput").value = "";
+      document.getElementById("payBackdrop").classList.add("open");
+    }
+
+    function closePayModal() {
+      document.getElementById("payBackdrop").classList.remove("open");
+      currentPayInvId = null;
+    }
+
+    function render() {
+      document.getElementById("savedCount").textContent = "المحفوظة: " + savedIds.size;
+      document.getElementById("statIdeas").textContent = String(state.ideas.length);
+      document.getElementById("statRequests").textContent = String(state.requests.length);
+      document.getElementById("statSaved").textContent = String(savedIds.size);
+      document.getElementById("adminTabBtn").textContent = state.requests.length > 0
+        ? `الإدارة (${state.requests.length})`
+        : "الإدارة";
+      document.getElementById("craftTabBtn").textContent = state.requests.length > 0
+        ? `الصنّاع (${state.requests.length})`
+        : "الصنّاع";
+
+      document.querySelectorAll(".mode-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === activeTab);
+      });
+      document.getElementById("customerView").classList.toggle("active", activeTab === "customer");
+      document.getElementById("craftsmanView").classList.toggle("active", activeTab === "craftsman");
+      document.getElementById("accountingView").classList.toggle("active", activeTab === "accounting");
+      document.getElementById("teamPortalView").classList.toggle("active", activeTab === "team");
+      document.getElementById("catalogView").classList.toggle("active", activeTab === "catalog");
+      document.getElementById("marketingView").classList.toggle("active", activeTab === "marketing");
+      document.getElementById("adminView").classList.toggle("active", activeTab === "admin");
+
+      const alertGroupObj = activeGroup === "all"
+        ? state.groups[0]
+        : state.groups.find(g => g.id === activeGroup) || state.groups[0];
+
+      document.getElementById("alertLabel").textContent = "تنبيه اليوم • " + alertGroupObj.name;
+      document.getElementById("alertTitle").textContent = alertGroupObj.dailyTitle;
+      document.getElementById("alertText").textContent = alertGroupObj.dailyText;
+
+      const groupButtonsEl = document.getElementById("groupButtons");
+      groupButtonsEl.innerHTML = [
+        `<button class="group-btn ${activeGroup === "all" ? "active" : ""}" data-group="all">الكل (${state.ideas.length})</button>`,
+        ...state.groups.map(g => {
+          const count = state.ideas.filter(i => i.group === g.id).length;
+          return `<button class="group-btn ${g.id === activeGroup ? "active" : ""}" data-group="${g.id}">${escapeHtml(g.name)} (${count})</button>`;
+        })
+      ].join("");
+
+      const filteredIdeas = activeGroup === "all"
+        ? state.ideas
+        : state.ideas.filter(item => item.group === activeGroup);
+
+      const ideasListEl = document.getElementById("ideasList");
+      ideasListEl.innerHTML = filteredIdeas.map(item => {
+        const isSaved = savedIds.has(item.id);
+        const groupName = (state.groups.find(g => g.id === item.group) || {}).name || "عام";
+        return `
+          <article class="card">
+            <div class="pattern-box" style="background: ${item.bg}">
+              ${getPatternSvg(item.pattern, item.stroke)}
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span>${escapeHtml(groupName)}</span>
+                <span class="material-tag">${escapeHtml(item.material)}</span>
+              </div>
+              <h3>${escapeHtml(item.title)}</h3>
+              <p>${escapeHtml(item.desc)}</p>
+              <div class="card-actions">
+                <button class="ask-btn" data-ask-id="${item.id}">طلب / اسأل المساعد</button>
+                <button class="like-btn ${isSaved ? "saved" : ""}" data-id="${item.id}">
+                  ${isSaved ? "✓ محفوظة" : "♡ حفظ الفكرة"}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      populateAdminSelects();
+      const waInput = document.getElementById("whatsappInput");
+      if (waInput && document.activeElement !== waInput) waInput.value = state.whatsappPhone || "";
+      renderRequests();
+      renderCraftsmanView();
+      renderAccounting();
+      renderStaff();
+    }
+
+    function renderStaff() {
+      const el = document.getElementById("staffList");
+      if (!el) return;
+      const staff = Array.isArray(state.staff) ? state.staff : [];
+      if (!staff.length) { el.innerHTML = '<p class="empty-note">لم تتم إضافة مصممين أو صنّاع بعد.</p>'; return; }
+      el.innerHTML = '<div class="request-list">' + staff.map(person => `
+        <article class="request-card"><div><strong>${escapeHtml(person.name)}</strong><p class="hint">${escapeHtml(person.role)}${person.skill ? ' • ' + escapeHtml(person.skill) : ''}${person.phone ? ' • ' + escapeHtml(person.phone) : ''}</p></div><button type="button" class="mini-btn" data-remove-staff="${escapeHtml(person.id)}">حذف</button></article>
+      `).join('') + '</div>';
+    }
+
+    document.getElementById("staffForm")?.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const name = document.getElementById("staffName").value.trim();
+      if (!name) return;
+      if (!Array.isArray(state.staff)) state.staff = [];
+      state.staff.push({ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), name, role: document.getElementById("staffRole").value, skill: document.getElementById("staffSkill").value.trim(), phone: document.getElementById("staffPhone").value.trim(), createdAt: new Date().toISOString() });
+      saveState(); this.reset(); renderStaff(); showToast("تمت إضافة عضو الفريق");
+    });
+
+    document.getElementById("staffList")?.addEventListener("click", function(e) {
+      const btn = e.target.closest("[data-remove-staff]");
+      if (!btn) return;
+      if (!confirm("هل تريد حذف هذا العضو من سجل الفريق؟")) return;
+      state.staff = (state.staff || []).filter(person => person.id !== btn.dataset.removeStaff);
+      saveState(); renderStaff(); showToast("تم حذف العضو من السجل");
+    });
+
+    document.querySelector(".mode-tabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".mode-tab");
+      if (!tab) return;
+      activeTab = tab.dataset.tab;
+      render();
+    });
+
+    document.getElementById("groupButtons").addEventListener("click", (e) => {
+      const btn = e.target.closest(".group-btn");
+      if (!btn) return;
+      activeGroup = btn.dataset.group;
+      render();
+    });
+
+    document.getElementById("ideasList").addEventListener("click", (e) => {
+      const askBtn = e.target.closest(".ask-btn");
+      if (askBtn) {
+        const idea = state.ideas.find(i => i.id === askBtn.dataset.askId);
+        if (idea) openChat(idea);
+        return;
+      }
+      const likeBtn = e.target.closest(".like-btn");
+      if (likeBtn) {
+        const id = likeBtn.dataset.id;
+        if (savedIds.has(id)) {
+          savedIds.delete(id);
+        } else {
+          savedIds.add(id);
+        }
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById("craftSearchInput").addEventListener("input", (e) => {
+      craftSearchQuery = e.target.value;
+      renderCraftsmanView();
+      renderAccounting();
+    });
+
+    document.getElementById("craftRequestsList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-req-id]");
+      if (!btn) return;
+      const req = state.requests.find(r => r.id === btn.dataset.reqId);
+      if (!req) return;
+      req.status = btn.dataset.next;
+      saveState();
+      render();
+      showToast("تم تحديث حالة الطلب إلى: " + req.status);
+    });
+
+    document.getElementById("craftIdeasList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-share-id]");
+      if (!btn) return;
+      const idea = state.ideas.find(i => i.id === btn.dataset.shareId);
+      if (!idea) return;
+      showToast("تم تجهيز فكرة «" + idea.title + "» لإرسالها للزبون");
+    });
+
+    document.getElementById("requestsList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-make-inv]");
+      if (!btn) return;
+      const req = state.requests.find(r => r.id === btn.dataset.makeInv);
+      if (!req) return;
+      document.getElementById("invItemInput").value = `${req.ideaTitle} (${req.material})`;
+      activeTab = "accounting";
+      render();
+      document.getElementById("invCustomerInput").focus();
+      showToast("أكمل اسم الزبون والمبلغ لإصدار الفاتورة");
+    });
+
+    document.getElementById("invoiceForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const customer = document.getElementById("invCustomerInput").value.trim();
+      const phone = document.getElementById("invPhoneInput").value.replace(/[^\d]/g, "");
+      const item = document.getElementById("invItemInput").value.trim();
+      const total = parseFloat(document.getElementById("invTotalInput").value);
+      const currency = document.getElementById("invCurrencyInput").value;
+      const paidNow = parseFloat(document.getElementById("invPaidInput").value || "0");
+      if (!customer || !item || isNaN(total) || total < 0) return;
+
+      const invNum = "INV-" + (state.nextInvNum || 1001);
+      state.nextInvNum = (state.nextInvNum || 1001) + 1;
+      const dateStr = new Date().toLocaleDateString("ar-EG");
+      const vouchers = [];
+      if (!isNaN(paidNow) && paidNow > 0) {
+        vouchers.push({
+          id: "v_" + Date.now(),
+          number: "REC-" + invNum.split("-")[1] + "-1",
+          amount: paidNow,
+          note: "دفعة مقدّمة",
+          date: dateStr
+        });
+      }
+
+      state.invoices.unshift({
+        id: "inv_" + Date.now(),
+        number: invNum,
+        customer,
+        phone,
+        item,
+        total,
+        currency,
+        date: dateStr,
+        vouchers
+      });
+      saveState();
+      render();
+      e.target.reset();
+      showToast("تم إصدار الفاتورة " + invNum);
+    });
+
+    document.getElementById("invoicesList").addEventListener("click", (e) => {
+      const payBtn = e.target.closest("[data-pay-inv]");
+      if (payBtn) {
+        const inv = state.invoices.find(i => i.id === payBtn.dataset.payInv);
+        if (inv) openPayModal(inv);
+        return;
+      }
+      const printBtn = e.target.closest("[data-print-inv]");
+      if (printBtn) {
+        const inv = state.invoices.find(i => i.id === printBtn.dataset.printInv);
+        if (inv) printInvoicePdf(inv);
+        return;
+      }
+      const vPrintBtn = e.target.closest("[data-print-voucher]");
+      if (vPrintBtn) {
+        const [invId, vId] = vPrintBtn.dataset.printVoucher.split("|");
+        const inv = state.invoices.find(i => i.id === invId);
+        const v = inv && (inv.vouchers || []).find(x => x.id === vId);
+        if (inv && v) printVoucherPdf(inv, v);
+        return;
+      }
+      const waBtn = e.target.closest("[data-wa-inv]");
+      if (waBtn) {
+        const inv = state.invoices.find(i => i.id === waBtn.dataset.waInv);
+        if (!inv) return;
+        const paid = calcInvoicePaid(inv);
+        const remain = Math.max(0, Number(inv.total || 0) - paid);
+        const text = `الإمبراطور لصناعة الإعلان والديكور\nفاتورة رقم: ${inv.number}\nالعميل: ${inv.customer}\nالعمل: ${inv.item}\nالإجمالي: ${formatMoney(inv.total, inv.currency)}\nالمسدّد: ${formatMoney(paid, inv.currency)}\nالمتبقي: ${formatMoney(remain, inv.currency)}\nالحالة: ${invStatus(inv).label}`;
+        const targetPhone = (inv.phone || state.whatsappPhone || DEFAULT_WHATSAPP).replace(/[^\d]/g, "");
+        window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    document.getElementById("quickVoucherBtn").addEventListener("click", () => {
+      openPayModal(null);
+    });
+
+    document.getElementById("payInvSelect").addEventListener("change", (e) => {
+      const inv = state.invoices.find(i => i.id === e.target.value);
+      if (!inv) return;
+      currentPayInvId = inv.id;
+      const rem = Math.max(0, Number(inv.total || 0) - calcInvoicePaid(inv));
+      document.getElementById("payAmountInput").value = rem;
+    });
+
+    document.getElementById("closePayBtn").addEventListener("click", closePayModal);
+    document.getElementById("payBackdrop").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closePayModal();
+    });
+
+    document.getElementById("payForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inv = state.invoices.find(i => i.id === currentPayInvId);
+      if (!inv) return;
+      const amount = parseFloat(document.getElementById("payAmountInput").value);
+      const note = document.getElementById("payNoteInput").value.trim();
+      if (isNaN(amount) || amount <= 0) return;
+      if (!Array.isArray(inv.vouchers)) inv.vouchers = [];
+      const seq = inv.vouchers.length + 1;
+      const voucher = {
+        id: "v_" + Date.now(),
+        number: "REC-" + inv.number.split("-")[1] + "-" + seq,
+        amount,
+        note,
+        date: new Date().toLocaleDateString("ar-EG")
+      };
+      inv.vouchers.push(voucher);
+      saveState();
+      closePayModal();
+      render();
+      showToast("تم إصدار سند القبض " + voucher.number);
+    });
+
+    document.getElementById("closeChatBtn").addEventListener("click", closeChat);
+    document.getElementById("chatBackdrop").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeChat();
+    });
+
+    document.getElementById("quickChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip-btn");
+      if (!chip || !chip.dataset.prompt) return;
+      handleUserChat(chip.dataset.prompt);
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const val = input.value;
+      input.value = "";
+      handleUserChat(val);
+    });
+
+    document.getElementById("settingsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = document.getElementById("whatsappInput").value.replace(/[^\d]/g, "");
+      state.whatsappPhone = raw;
+      saveState();
+      render();
+      showToast(raw ? "تم حفظ رقم واتساب الإمبراطور" : "تم مسح رقم الواتساب");
+    });
+
+    document.getElementById("sendWhatsappBtn").addEventListener("click", () => {
+      if (!currentChatIdea) return;
+      recordRequest(currentChatIdea, "تحويل الطلب إلى واتساب");
+      const phone = (state.whatsappPhone || DEFAULT_WHATSAPP).replace(/[^\d]/g, "");
+      const msg = encodeURIComponent(`مرحبًا، أرغب بالاستفسار عن فكرة: ${currentChatIdea.title} (${currentChatIdea.material}) من تطبيق الإمبراطور لصناعة الإعلان والديكور.`);
+      if (!phone) {
+        chatHistory.push({
+          sender: "bot",
+          text: "تم تسجيل طلبك في تبويب «الإدارة» ✓\nلفتح واتساب مباشرةً، أضف رقمك أولًا من تبويب «الإدارة» → «إعدادات التواصل (واتساب)»."
+        });
+        renderChat();
+        showToast("أضف رقم واتساب من تبويب الإدارة أولًا");
+        return;
+      }
+      window.open(`https://wa.me/${phone}?text=${msg}`, "_blank", "noopener,noreferrer");
+      chatHistory.push({
+        sender: "bot",
+        text: "تم تجهيز رسالتك وفتح محادثة واتساب مع الإمبراطور ✓"
+      });
+      renderChat();
+    });
+
+    document.getElementById("alertForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const groupId = document.getElementById("alertGroupInput").value;
+      const title = document.getElementById("alertTitleInput").value.trim();
+      const text = document.getElementById("alertTextInput").value.trim();
+      if (!title || !text) return;
+      const target = state.groups.find(g => g.id === groupId);
+      if (target) {
+        target.dailyTitle = title;
+        target.dailyText = text;
+        activeGroup = groupId;
+        saveState();
+        render();
+        e.target.reset();
+        showToast("تم نشر التنبيه لفئة: " + target.name);
+      }
+    });
+
+    document.getElementById("ideaForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("ideaTitleInput").value.trim();
+      const group = document.getElementById("ideaGroupInput").value;
+      const material = document.getElementById("ideaMaterialInput").value.trim();
+      const pattern = document.getElementById("ideaPatternInput").value;
+      const fileUrl = document.getElementById("ideaFileUrlInput").value.trim();
+      const desc = document.getElementById("ideaDescInput").value.trim();
+      if (!title || !material || !desc) return;
+      const style = PATTERN_STYLES[pattern] || PATTERN_STYLES.arch;
+      state.ideas.unshift({
+        id: "idea_" + Date.now(),
+        group,
+        title,
+        material,
+        desc,
+        fileUrl,
+        pattern,
+        bg: style.bg,
+        stroke: style.stroke
+      });
+      activeGroup = group;
+      saveState();
+      render();
+      e.target.reset();
+      showToast("تمت إضافة الفكرة الجديدة بنجاح");
+    });
+
+    function downloadAdminBackup() {
+      const rawData = localStorage.getItem(STORAGE_KEY);
+      if (!rawData) {
+        showToast("لا توجد بيانات محفوظة محليًا لإنشاء نسخة منها");
+        return false;
+      }
+      try {
+        const parsed = JSON.parse(rawData);
+        if (!Array.isArray(parsed.groups) || !Array.isArray(parsed.ideas)) {
+          showToast("تعذر التحقق من بنية البيانات الحالية؛ لم يتم إنشاء النسخة");
+          return false;
+        }
+        const backup = {
+          format: "emperor-local-admin-backup",
+          version: 1,
+          storageKey: STORAGE_KEY,
+          exportedAt: new Date().toISOString(),
+          rawData
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "emperor-admin-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast("تم تنزيل نسخة احتياطية من بيانات الإدارة المحلية");
+        return true;
+      } catch (error) {
+        console.error("Backup export failed:", error);
+        showToast("تعذر إنشاء النسخة الاحتياطية");
+        return false;
+      }
+    }
+
+    document.getElementById("backupAdminDataBtn").addEventListener("click", downloadAdminBackup);
+
+    document.getElementById("restoreAdminDataInput").addEventListener("change", async (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const backup = JSON.parse(await file.text());
+        if (backup.format !== "emperor-local-admin-backup" || backup.version !== 1 || backup.storageKey !== STORAGE_KEY || typeof backup.rawData !== "string") {
+          throw new Error("صيغة النسخة الاحتياطية غير معروفة أو لا تخص تطبيق الإمبراطور.");
+        }
+        const restored = JSON.parse(backup.rawData);
+        if (!Array.isArray(restored.groups) || !Array.isArray(restored.ideas) ||
+            (restored.invoices !== undefined && !Array.isArray(restored.invoices)) ||
+            (restored.requests !== undefined && !Array.isArray(restored.requests)) ||
+            (restored.staff !== undefined && !Array.isArray(restored.staff))) {
+          throw new Error("النسخة لا تحتوي بنية بيانات الإدارة المطلوبة.");
+        }
+        if (!confirm("سيتم استبدال بيانات الإدارة المحلية الحالية بنسخة " + (backup.exportedAt || "محددة") + ". سينزّل التطبيق نسخة احتياطية من البيانات الحالية أولًا. هل تريد المتابعة؟")) return;
+        if (!downloadAdminBackup()) throw new Error("لم تنجح النسخة الاحتياطية الحالية؛ أُلغيت الاستعادة ولم تتغير البيانات.");
+        localStorage.setItem(STORAGE_KEY, backup.rawData);
+        alert("تمت استعادة النسخة. سيعاد تحميل لوحة الإدارة الآن.");
+        window.location.reload();
+      } catch (error) {
+        alert(error.message || "تعذر قراءة النسخة الاحتياطية.");
+      } finally {
+        event.target.value = "";
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      const confirmation = prompt("هذا الإجراء سيستبدل الفواتير والسندات والطلبات والفريق المحلي بالبيانات التجريبية. اكتب كلمة استعادة للمتابعة:");
+      if (confirmation !== "استعادة") {
+        showToast("تم إلغاء الاستعادة ولم تتغير البيانات");
+        return;
+      }
+      if (!downloadAdminBackup()) {
+        showToast("لم يتم التغيير لأن إنشاء النسخة الاحتياطية لم ينجح");
+        return;
+      }
+      state = {
+        groups: DEFAULT_GROUPS.map(g => ({ ...g })),
+        ideas: DEFAULT_IDEAS.map(i => ({ ...i })),
+        savedIds: [],
+        requests: [],
+        whatsappPhone: DEFAULT_WHATSAPP,
+        invoices: [],
+        staff: [],
+        nextInvNum: 1001
+      };
+      savedIds = new Set();
+      activeGroup = "all";
+      saveState();
+      render();
+      showToast("تمت استعادة البيانات التجريبية");
+    });
+
+
+    // Export only customer-visible fields. Never include accounting, invoices, staff or internal requests.
+    document.getElementById("exportCustomerContentBtn").addEventListener("click", () => {
+      const publicContent = {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        company: {
+          name: "الإمبراطور لصناعة الإعلان والديكور",
+          whatsappPhone: (state.whatsappPhone || DEFAULT_WHATSAPP).replace(/[^\d]/g, "")
+        },
+        groups: state.groups.map(group => ({
+          id: String(group.id || ""),
+          name: String(group.name || ""),
+          dailyTitle: String(group.dailyTitle || ""),
+          dailyText: String(group.dailyText || "")
+        })),
+        ideas: state.ideas.map(idea => ({
+          id: String(idea.id || ""),
+          group: String(idea.group || ""),
+          title: String(idea.title || ""),
+          material: String(idea.material || ""),
+          desc: String(idea.desc || ""),
+          fileUrl: String(idea.fileUrl || ""),
+          pattern: String(idea.pattern || "arch"),
+          bg: String(idea.bg || "#f1ece6"),
+          stroke: String(idea.stroke || "#6c584c")
+        }))
+      };
+      const blob = new Blob([JSON.stringify(publicContent, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "customer-content.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("تم تجهيز ملف محتوى الزبائن. ارفعه إلى الاستضافة لاستبدال المحتوى المنشور.");
+    });
+
+    render();
+
+    const installAppBtn = document.getElementById("installAppBtn");
+    const isStandalone = () =>
+      window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+    if (isStandalone()) installAppBtn.hidden = true;
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installAppBtn.textContent = "تثبيت التطبيق الآن";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installAppBtn.hidden = true;
+      showToast("تم تثبيت تطبيق الإمبراطور بنجاح");
+    });
+
+    installAppBtn.addEventListener("click", async () => {
+      if (isStandalone()) {
+        showToast("التطبيق مثبت بالفعل على هذا الجهاز");
+        installAppBtn.hidden = true;
+        return;
+      }
+
+      if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            showToast("تمت الموافقة على التثبيت. أكمل الخطوة التي تظهر على الشاشة");
+          } else {
+            showToast("تم إلغاء التثبيت. يمكنك المحاولة مرة أخرى من الزر");
+          }
+        } catch (error) {
+          console.error("PWA install prompt failed:", error);
+          showToast("تعذر فتح نافذة التثبيت. افتح قائمة Chrome ثم اختر تثبيت التطبيق");
+        }
+        return;
+      }
+
+      const ua = navigator.userAgent || "";
+      const isIOS = /iphone|ipad|ipod/i.test(ua) && !window.MSStream;
+      const isSecure = window.isSecureContext ||
+        location.hostname === "localhost" || location.hostname === "127.0.0.1";
+
+      if (!isSecure) {
+        showToast("يجب نشر الموقع عبر رابط HTTPS آمن حتى يمكن تثبيته كتطبيق");
+      } else if (isIOS) {
+        showToast("على iPhone: افتح زر المشاركة في Safari ثم اختر إضافة إلى الشاشة الرئيسية");
+      } else {
+        showToast("اضغط القائمة ⋮ أعلى Chrome ثم اختر (تثبيت التطبيق) أو (إضافة إلى الشاشة الرئيسية)");
+      }
+    });
+
+  </script>
+
+  <script>
+    (function initEmperorV2Modules() {
+      const core = window.EmperorCore || null;
+      const esc = (v) => core ? core.escapeHtml(v) : String(v ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const MKT_KEY = "emperor_marketing_posts_v1";
+      const INTERNAL_KEY = "emperor_internal_admin_requests_v1";
+
+      const frame = document.getElementById("unifiedCustomerFrame");
+      const mobileBtn = document.getElementById("previewMobileBtn");
+      const desktopBtn = document.getElementById("previewDesktopBtn");
+      mobileBtn?.addEventListener("click", () => {
+        frame.classList.add("mobile");
+        mobileBtn.classList.add("active");
+        desktopBtn.classList.remove("active");
+      });
+      desktopBtn?.addEventListener("click", () => {
+        frame.classList.remove("mobile");
+        desktopBtn.classList.add("active");
+        mobileBtn.classList.remove("active");
+      });
+      document.getElementById("previewReloadBtn")?.addEventListener("click", () => {
+        if (frame) frame.src = "./customer-preview/index.html?preview=admin&t=" + Date.now();
+      });
+      function goToAdminTab() {
+        const btn = document.getElementById("adminTabBtn");
+        if (btn) btn.click();
+      }
+      window.addEventListener("message", (event) => {
+        if (event.origin === window.location.origin && event.data && event.data.type === "emperor:exit-preview") {
+          goToAdminTab();
+        }
+      });
+
+      function readMktPosts() {
+        try { const x = JSON.parse(localStorage.getItem(MKT_KEY) || "[]"); return Array.isArray(x) ? x : []; }
+        catch (_) { return []; }
+      }
+      function saveMktPosts(list) {
+        try { localStorage.setItem(MKT_KEY, JSON.stringify(list.slice(0, 80))); } catch (_) {}
+      }
+      function adaptText(platform, title, body) {
+        const full = (title ? title + "\n" : "") + (body || "");
+        if (platform === "x") return full.length > 275 ? full.slice(0, 272) + "..." : full;
+        if (platform === "instagram") return full + "\n\n#الإمبراطور #ديكور #إعلان #CNC #ليزر";
+        if (platform === "whatsapp") return "*" + (title || "الإمبراطور") + "*\n" + (body || "");
+        return full;
+      }
+      function renderMktPreview() {
+        const box = document.getElementById("mktLivePreview");
+        if (!box) return;
+        const title = document.getElementById("mktTitle")?.value.trim() || "عنوان المنشور";
+        const body = document.getElementById("mktBody")?.value.trim() || "اكتب النص الأساسي هنا لمشاهدة كيف يتكيّف مع كل منصة.";
+        const selected = Array.from(document.querySelectorAll('input[name="mktPlatform"]:checked')).map(i => i.value);
+        const labels = { app_gallery: "معرض التطبيق", facebook: "Facebook", instagram: "Instagram", whatsapp: "WhatsApp", x: "X (Twitter)" };
+        box.innerHTML = selected.map(p => `<div class="mkt-preview-card"><h4>${esc(labels[p] || p)}</h4><pre>${esc(adaptText(p, title, body))}</pre></div>`).join("") || '<p class="hint">اختر منصة واحدة على الأقل.</p>';
+      }
+      function renderMktLog() {
+        const box = document.getElementById("mktPostsLog");
+        if (!box) return;
+        const posts = readMktPosts();
+        if (!posts.length) { box.innerHTML = '<p class="hint">لا توجد مسودات منشورات بعد.</p>'; return; }
+        box.innerHTML = posts.map(post => `
+          <div class="audit-row" style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>${esc(post.title)}</strong>
+              <span class="mkt-pill ${post.approved ? "ok" : "warn"}">${post.approved ? "معتمد للنشر" : "مسودة بانتظار موافقة الإدارة"}</span>
+            </div>
+            <div class="hint" style="margin:4px 0;">${esc(post.body.slice(0, 140))}${post.body.length > 140 ? "..." : ""}</div>
+            <div style="font-size:0.73rem;color:#555;">المنصات: ${esc((post.targets || []).map(t => t.platform + ":" + t.status).join(" • "))}</div>
+            <div style="font-size:0.7rem;color:#777;">مفتاح منع التكرار: ${esc(post.idempotencyKey)}</div>
+            ${!post.approved ? `<button type="button" class="mini-btn accent" data-approve-post="${esc(post.id)}" style="margin-top:6px;">اعتماد الإدارة للمنشور</button>` : ""}
+          </div>`).join("");
+      }
+      document.getElementById("mktTitle")?.addEventListener("input", renderMktPreview);
+      document.getElementById("mktBody")?.addEventListener("input", renderMktPreview);
+      document.querySelectorAll('input[name="mktPlatform"]').forEach(el => el.addEventListener("change", renderMktPreview));
+      document.getElementById("mktPostForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("mktTitle").value.trim();
+        const body = document.getElementById("mktBody").value.trim();
+        const schedule = document.getElementById("mktSchedule").value;
+        const targets = Array.from(document.querySelectorAll('input[name="mktPlatform"]:checked')).map(i => ({
+          platform: i.value,
+          status: i.value === "app_gallery" ? "ready_local" : "awaiting_official_api"
+        }));
+        const post = {
+          id: core ? core.makeId("post") : String(Date.now()),
+          idempotencyKey: core ? core.makeId("mkt") : "mkt_" + Date.now(),
+          title, body, schedule,
+          approved: false,
+          targets,
+          createdAt: new Date().toISOString()
+        };
+        const list = readMktPosts();
+        list.unshift(post);
+        saveMktPosts(list);
+        if (core) core.logAudit("marketing_draft_created", { title, platforms: targets.length }, { actor: "admin", role: "admin", source: "owner_panel" });
+        e.target.reset();
+        document.querySelectorAll('input[name="mktPlatform"]').forEach(el => { if (el.value !== "x") el.checked = true; });
+        renderMktPreview();
+        renderMktLog();
+        renderAuditViewer();
+      });
+      document.getElementById("mktPostsLog")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-approve-post]");
+        if (!btn) return;
+        const list = readMktPosts().map(p => p.id === btn.dataset.approvePost ? Object.assign({}, p, { approved: true, approvedAt: new Date().toISOString() }) : p);
+        saveMktPosts(list);
+        if (core) core.logAudit("marketing_post_approved", { postId: btn.dataset.approvePost }, { actor: "admin", role: "admin", source: "owner_panel" });
+        renderMktLog();
+        renderAuditViewer();
+      });
+
+      function readInternalList() {
+        try { const x = JSON.parse(localStorage.getItem(INTERNAL_KEY) || "[]"); return Array.isArray(x) ? x : []; }
+        catch (_) { return []; }
+      }
+      function renderInternalList() {
+        const box = document.getElementById("internalSupportList");
+        if (!box) return;
+        const list = readInternalList();
+        if (!list.length) { box.innerHTML = '<p class="hint">لا توجد طلبات دعم داخلي أو نيابة عن زبون مسجلة محليًا بعد.</p>'; return; }
+        box.innerHTML = list.slice(0, 12).map(item => `
+          <div class="audit-row">
+            <strong>${esc(item.ref)} — ${esc(item.type === "internal_support" ? "دعم داخلي للإدارة" : "طلب نيابة عن زبون")}</strong>
+            <div>${esc(item.title)}</div>
+            <div class="hint" style="margin:2px 0;">المصدر: ${esc(item.source)} • ${esc(new Date(item.at).toLocaleString("ar"))}</div>
+          </div>`).join("");
+      }
+      document.getElementById("openInternalSupportBtn")?.addEventListener("click", () => {
+        const title = window.prompt("اكتب موضوع طلب الدعم الداخلي للإدارة:");
+        if (!title || !title.trim()) return;
+        const list = readInternalList();
+        const entry = { ref: "INT-" + Date.now().toString(36).toUpperCase().slice(-6), type: "internal_support", source: "داخلي للإدارة", title: title.trim(), at: new Date().toISOString() };
+        list.unshift(entry);
+        try { localStorage.setItem(INTERNAL_KEY, JSON.stringify(list.slice(0, 100))); } catch (_) {}
+        if (core) core.logAudit("internal_support_created", { ref: entry.ref }, { actor: "admin", role: "admin", source: "owner_panel" });
+        renderInternalList();
+        renderAuditViewer();
+      });
+      document.getElementById("openOnBehalfBtn")?.addEventListener("click", () => {
+        const name = window.prompt("اسم الزبون:");
+        if (!name || !name.trim()) return;
+        const title = window.prompt("تفاصيل الطلب المختصرة:");
+        if (!title || !title.trim()) return;
+        const list = readInternalList();
+        const entry = { ref: "EMP-ADM-" + Date.now().toString(36).toUpperCase().slice(-5), type: "admin_on_behalf", source: "الإدارة نيابة عن زبون", title: name.trim() + " — " + title.trim(), at: new Date().toISOString() };
+        list.unshift(entry);
+        try { localStorage.setItem(INTERNAL_KEY, JSON.stringify(list.slice(0, 100))); } catch (_) {}
+        if (core) core.logAudit("admin_on_behalf_request_created", { ref: entry.ref }, { actor: "admin", role: "admin", source: "owner_panel" });
+        renderInternalList();
+        renderAuditViewer();
+      });
+
+      document.getElementById("verifyLocalIntegrityBtn")?.addEventListener("click", () => {
+        const out = document.getElementById("localIntegrityResult");
+        try {
+          const raw = localStorage.getItem("cnc_decor_app_v8");
+          if (!raw) { out.textContent = "لا توجد بيانات قديمة محفوظة تحت المفتاح cnc_decor_app_v8 على هذا الجهاز."; return; }
+          const parsed = JSON.parse(raw);
+          const ideas = Array.isArray(parsed.ideas) ? parsed.ideas.length : 0;
+          const reqs = Array.isArray(parsed.requests) ? parsed.requests.length : 0;
+          const invs = Array.isArray(parsed.invoices) ? parsed.invoices.length : 0;
+          const staff = Array.isArray(parsed.staff) ? parsed.staff.length : 0;
+          out.textContent = `البيانات المحلية سليمة ✓ — الأفكار: ${ideas} • الطلبات القديمة: ${reqs} • الفواتير: ${invs} • الفريق المحلي: ${staff}. لم يُحذف أي سجل.`;
+          if (core) core.logAudit("local_integrity_verified", { ideas, reqs, invs, staff }, { actor: "admin", role: "admin", source: "owner_panel" });
+          renderAuditViewer();
+        } catch (err) {
+          out.textContent = "تعذر قراءة البيانات المحلية: " + (err.message || err);
+        }
+      });
+
+      document.getElementById("exportMigrationV2Btn")?.addEventListener("click", async () => {
+        const out = document.getElementById("localIntegrityResult");
+        const raw = localStorage.getItem("cnc_decor_app_v8") || "{}";
+        let parsed = {};
+        try { parsed = JSON.parse(raw); } catch (_) {}
+        const pkg = {
+          schemaVersion: "2.0.0",
+          exportedAt: new Date().toISOString(),
+          legacyKey: "cnc_decor_app_v8",
+          counts: {
+            ideas: Array.isArray(parsed.ideas) ? parsed.ideas.length : 0,
+            requests: Array.isArray(parsed.requests) ? parsed.requests.length : 0,
+            invoices: Array.isArray(parsed.invoices) ? parsed.invoices.length : 0,
+            staff: Array.isArray(parsed.staff) ? parsed.staff.length : 0,
+            internalRequests: readInternalList().length,
+            marketingDrafts: readMktPosts().length
+          },
+          data: parsed,
+          internalRequests: readInternalList(),
+          marketingDrafts: readMktPosts()
+        };
+        const jsonStr = JSON.stringify(pkg, null, 2);
+        const checksum = core ? await core.sha256Hex(jsonStr) : "unavailable";
+        const finalStr = JSON.stringify({ sha256: checksum, package: pkg }, null, 2);
+        const blob = new Blob([finalStr], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "emperor-migration-package-v2.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        if (out) out.textContent = `تم تصدير حزمة الترحيل الآمنة بنجاح (SHA-256: ${checksum.slice(0, 16)}...) دون مسح أي بيانات أصلية.`;
+        if (core) core.logAudit("migration_package_exported", { sha256: checksum }, { actor: "admin", role: "admin", source: "owner_panel" });
+        renderAuditViewer();
+      });
+
+      function renderAuditViewer() {
+        const box = document.getElementById("adminAuditList");
+        if (!box || !core) return;
+        const logs = core.listAuditLogs();
+        if (!logs.length) { box.innerHTML = '<p class="hint">لا توجد أحداث تدقيق مسجلة بعد.</p>'; return; }
+        box.innerHTML = logs.slice(0, 20).map(l => `
+          <div class="audit-row">
+            <strong>${esc(l.action)}</strong> — <span style="color:#666">${esc(l.role)}${l.isPreview ? " (معاينة)" : ""} • ${esc(new Date(l.at).toLocaleString("ar"))}</span>
+          </div>`).join("");
+      }
+
+      function renderLocalOutbox() {
+        const box = document.getElementById("adminLocalOutboxList");
+        if (!box || !core) return;
+        const items = core.listOutbox();
+        if (!items.length) {
+          box.innerHTML = '<p class="hint">لا توجد طلبات معلّقة محليًا على هذا الجهاز (كل الطلبات مرسلة أو لم يُرسل طلب بعد).</p>';
+          return;
+        }
+        box.innerHTML = items.map(item => {
+          const p = item.payload || {};
+          const stLabel = (core.OUTBOX_STATUS_LABELS && core.OUTBOX_STATUS_LABELS[item.status]) || item.status;
+          const pillClass = item.status === "sent" ? "ok" : (item.status === "failed" ? "err" : "warn");
+          return `<div class="audit-row">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>${esc(p.ideaTitle || item.kind)} — ${esc(p.customerName || "بدون اسم")}</strong>
+              <span class="mkt-pill ${pillClass}">${esc(stLabel)}</span>
+            </div>
+            <div style="margin:4px 0;">${esc(p.message || "")}</div>
+            <div class="hint" style="margin:2px 0;">النوع: ${esc(p.requestType === "help_request" ? "طلب مساعدة" : "استفسار عن فكرة")}${p.isAdminPreview ? " • معاينة مدير" : ""} • ${esc(new Date(item.createdAt).toLocaleString("ar"))}</div>
+            ${item.lastError ? `<div style="font-size:0.74rem;color:#9b3427;margin-top:3px;"><b>سبب عدم الإرسال للسحابة:</b> ${esc(item.lastError)}</div>` : ""}
+          </div>`;
+        }).join("");
+      }
+      document.getElementById("refreshOutboxViewerBtn")?.addEventListener("click", renderLocalOutbox);
+      document.getElementById("adminTabBtn")?.addEventListener("click", renderLocalOutbox);
+
+      renderMktPreview();
+      renderMktLog();
+      renderInternalList();
+      renderAuditViewer();
+      renderLocalOutbox();
+    })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+
+  <script>
+  (function() {
+    const CAT_KEY = "emperor_catalog_v3";
+    const SEED = {"schemaVersion": 3, "updatedAt": "2026-12-25T06:36:00.000Z", "company": {"name": "الإمبراطور لصناعة الإعلان والديكور", "whatsappPhone": "967773009047"}, "groups": [{"id": "homes", "icon": "🏠", "name": "منازل وفلل وشخصي", "desc": "ديكورات البيوت، المجالس، المداخل، والهدايا الشخصية", "dailyTitle": "فكرة اليوم للمنازل: جدارية مدخل بنقش CNC", "dailyText": "لوح ديكوري مفرّغ بلون خشب الجوز مع إضاءة مخفية دافئة يضيف لمسة ترحيب أنيقة عند مدخل البيت أو المجلس."}, {"id": "hotels", "icon": "🏨", "name": "فنادق وشقق مفروشة", "desc": "ديكورات الاستقبال، اللوحات الإرشادية، وأجنحة الضيوف", "dailyTitle": "فكرة اليوم للفنادق: جداريات استقبال ولوحات أرقام الغرف", "dailyText": "لوحات أرقام غرف محفورة بالليزر مع لمسة إستنلس ذهبي وديكور استقبال فخم يعكس هوية الفندق."}, {"id": "restaurants", "icon": "🍽️", "name": "مطاعم وكافيهات", "desc": "ديكورات الصالات، البارتشن، المنيو، والواجهات الضوئية", "dailyTitle": "فكرة اليوم للمطاعم: فواصل بارتشن وإضاءة دافئة", "dailyText": "فواصل CNC عصرية تفصل الجلسات بخصوصية وأناقة مع لوحات منيو محفورة على الخشب والأكريليك."}, {"id": "shops", "icon": "🏪", "name": "محلات تجارية ومولات", "desc": "واجهات كلادينج، حروف ضوئية بارزة، واستاندات عرض", "dailyTitle": "فكرة اليوم للمحلات: كلادينج مع حروف ضوئية بارزة", "dailyText": "ننفّذ واجهة المحل من ألواح الكلادينج مع حروف بارزة ومضيئة تبرز اسمك بوضوح ليلاً ونهاراً."}, {"id": "companies", "icon": "🏢", "name": "شركات ومؤسسات ومكاتب", "desc": "شعارات مجسّمة، مكاتب استقبال، دروع وهدايا رسمية", "dailyTitle": "فكرة اليوم للشركات: شعار بارز لمكتب الاستقبال", "dailyText": "شعار شركتك مجسّماً من الأكريليك والإستنلس مع دروع تذكارية وأقلام دعائية محفورة بالليزر."}, {"id": "events", "icon": "🎉", "name": "مناسبات وقاعات وهدايا", "desc": "تحف، دروع، هدايا مخصّصة، وديكورات فعاليات", "dailyTitle": "فكرة اليوم للمناسبات: هدايا وتحف طبقات خشب وأكريليك", "dailyText": "نصمّم تحفاً فنية وهدايا وتذكارات مخصّصة حسب طلبك باستخدام قص CNC والنحت بالليزر."}], "ideas": [{"id": "h1", "group": "homes", "title": "بارتشن صالة بنقش نباتي", "material": "خشب طبيعي / MDF", "desc": "يفصل مجلس الضيوف عن الصالة اليومية بشكل عصري ويسمح بمرور الضوء.", "bg": "#e9f0ea", "stroke": "#3c6e47", "pattern": "leaf", "groups": ["homes", "restaurants", "hotels"], "image": "", "specs": ""}, {"id": "h2", "group": "homes", "title": "جدارية أو خلفية تلفاز مفرّغة", "material": "MDF 18 ملم", "desc": "أقواس متناسقة تضيف فخامة وعمقًا بصريًا لغرف النوم والمعيشة والمداخل.", "bg": "#f1ece6", "stroke": "#6c584c", "pattern": "arch", "groups": ["homes", "hotels"], "image": "", "specs": ""}, {"id": "sg1", "group": "signage", "title": "لوحة إعلانية كلادينج بحروف ضوئية", "material": "كلادينج + حروف LED", "desc": "تصميم وتنفيذ لوحات المحلات التجارية والواجهات بحروف ضوئية واضحة وأنيقة.", "bg": "#e6edf5", "stroke": "#2d5a88", "pattern": "diamond", "groups": ["shops", "restaurants", "hotels", "companies"], "image": "", "specs": ""}, {"id": "sg2", "group": "signage", "title": "حروف بارزة مجسّمة للشعارات", "material": "أكريليك + إستنلس / زنكور", "desc": "حروف بارزة ثلاثية الأبعاد للواجهات الخارجية أو مكاتب الاستقبال الداخلية.", "bg": "#f3e6d8", "stroke": "#9a5b2c", "pattern": "wave", "groups": ["companies", "shops", "hotels"], "image": "", "specs": ""}, {"id": "l1", "group": "laser", "title": "ميداليات منحوتة وأقلام بالاسم", "material": "معدن / خشب / جلد", "desc": "حفر ليزر دقيق للميداليات والأقلام الدعائية والهدايا الشخصية بأسماء أو شعارات.", "bg": "#eceff1", "stroke": "#37474f", "pattern": "diamond", "groups": ["companies", "events", "homes"], "image": "", "specs": ""}, {"id": "l2", "group": "laser", "title": "نحت على الساعات وخامات متنوعة", "material": "معادن وغير معادن", "desc": "نحت شخصي وفني على الساعات، الأكسسوارات، الزجاج، والجلد بدقة عالية.", "bg": "#f4ebe1", "stroke": "#7c5233", "pattern": "leaf", "groups": ["homes", "events", "companies"], "image": "", "specs": ""}, {"id": "g1", "group": "gifts", "title": "تحفة مكتبية ودروع تذكارية", "material": "أكريليك شفاف + خشب", "desc": "تصنيع تحف وهدايا تذكارية فاخرة للمناسبات والأفراد والشركات.", "bg": "#f7eedd", "stroke": "#a47128", "pattern": "diamond", "groups": ["companies", "events", "hotels"], "image": "", "specs": ""}, {"id": "g2", "group": "gifts", "title": "لوحة فنية ثلاثية الأبعاد", "material": "خشب طبقات رقيق", "desc": "تصميم موجي متدرّج يخلق ظلًا جماليًا رائعًا كتحفة جدارية أو هدية مميزة.", "bg": "#ede7f6", "stroke": "#5c4b8a", "pattern": "wave", "groups": ["homes", "hotels", "events"], "image": "", "specs": ""}]};
+    let uploadedPhotoData = "";
+    let editingWorkId = null;
+
+    function loadCatalog() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CAT_KEY) || "null");
+        if (raw && Array.isArray(raw.groups) && Array.isArray(raw.ideas)) return raw;
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(SEED));
+    }
+    // Shared read-only bridge used by the publish action; it always reads the same catalog shown here.
+    window.__EMP_CATALOG_ADMIN_API__ = Object.freeze({ load: loadCatalog });
+    function saveCatalog(cat) {
+      cat.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(CAT_KEY, JSON.stringify(cat));
+        renderCatalog();
+        return true;
+      } catch (e) {
+        alert("تعذر الحفظ لأن مساحة المتصفح ممتلئة. لم تُحفظ التغييرات؛ احذف بعض الصور الكبيرة أو استخدم روابط صور، ثم أعد المحاولة.");
+        return false;
+      }
+    }
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    function makeSlug(prefix) {
+      return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderCatalog() {
+      const cat = loadCatalog();
+      const gList = document.getElementById("catGroupsList");
+      const checks = document.getElementById("catWorkGroupsChecks");
+      const wList = document.getElementById("catWorksList");
+      const wCount = document.getElementById("catWorksCount");
+      if (!gList || !checks || !wList) return;
+
+      gList.innerHTML = cat.groups.map(g => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;background:#fff;border:1px solid #e4dfd3;border-radius:10px;">
+          <div>
+            <strong>${esc(g.icon || "📌")} ${esc(g.name)}</strong>
+            <div class="hint" style="margin:2px 0 0;">${esc(g.desc || g.dailyTitle || "")}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button type="button" data-edit-grp="${esc(g.id)}" style="border:1px solid #d8c08c;background:#fff9ec;color:#7a5812;border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:800;">✏️ تعديل</button>
+            <button type="button" data-del-grp="${esc(g.id)}" style="border:1px solid #e8d2ce;background:#fff5f3;color:#943729;border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:800;">حذف</button>
+          </div>
+        </div>`).join("") || '<p class="hint">لا توجد مجموعات بعد.</p>';
+
+      checks.innerHTML = cat.groups.map(g => `
+        <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;background:#f7f5f0;border:1px solid #ddd6c7;border-radius:999px;font-size:.76rem;cursor:pointer;">
+          <input type="checkbox" name="targetGrp" value="${esc(g.id)}" />
+          <span>${esc(g.icon || "")} ${esc(g.name)}</span>
+        </label>`).join("");
+
+      if (wCount) wCount.textContent = cat.ideas.length;
+      wList.innerHTML = cat.ideas.map(it => {
+        const names = (Array.isArray(it.groups) ? it.groups : [it.group])
+          .map(gid => cat.groups.find(g => g.id === gid)?.name || gid).join("، ");
+        const img = it.image || it.imageUrl || "";
+        return `
+        <div style="display:flex;gap:10px;align-items:center;padding:9px;background:#fff;border:1px solid #e4dfd3;border-radius:12px;">
+          ${img ? `<img src="${esc(img)}" alt="" style="width:62px;height:62px;object-fit:cover;border-radius:9px;flex-shrink:0;" />` : `<div style="width:62px;height:62px;border-radius:9px;background:#f1ece6;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#777;flex-shrink:0;">بدون صورة</div>`}
+          <div style="flex:1;min-width:0;">
+            <strong style="display:block;font-size:.86rem;">${esc(it.title)}</strong>
+            <div class="hint" style="margin:2px 0;">${esc(it.material || "")}${it.specs ? " • " + esc(it.specs) : ""}</div>
+            <div style="font-size:.71rem;color:#176b49;font-weight:700;">المجموعات: ${esc(names)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+            <button type="button" data-edit-work="${esc(it.id)}" style="border:1px solid #d8c08c;background:#fff9ec;color:#7a5812;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:800;">✏️ تعديل</button>
+            <button type="button" data-del-work="${esc(it.id)}" style="border:1px solid #e8d2ce;background:#fff5f3;color:#943729;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:800;">حذف</button>
+          </div>
+        </div>`;
+      }).join("") || '<p class="hint">لا توجد أعمال بعد.</p>';
+    }
+
+    function resetWorkFormMode(resetFields = true) {
+      editingWorkId = null;
+      uploadedPhotoData = "";
+      const form = document.getElementById("catAddWorkForm");
+      if (resetFields && form) form.reset();
+      const submitBtn = document.getElementById("catWorkSubmitBtn");
+      if (submitBtn) submitBtn.textContent = "حفظ العمل في المعرض";
+      const cancelBtn = document.getElementById("catWorkCancelEditBtn");
+      if (cancelBtn) cancelBtn.style.display = "none";
+      const removeWrap = document.getElementById("catWorkRemovePhotoWrap");
+      if (removeWrap) removeWrap.style.display = "none";
+      const removePhoto = document.getElementById("catWorkRemovePhoto");
+      if (removePhoto) removePhoto.checked = false;
+      const preview = document.getElementById("catWorkPhotoPreview");
+      if (preview) { preview.removeAttribute("src"); preview.style.display = "none"; }
+      const status = document.getElementById("catWorkFormStatus");
+      if (status) status.textContent = "";
+      document.querySelectorAll('#catWorkGroupsChecks input[name="targetGrp"]').forEach(x => x.checked = false);
+    }
+
+    function beginWorkEdit(workId) {
+      const cat = loadCatalog();
+      const item = cat.ideas.find(x => String(x.id) === String(workId));
+      if (!item) return;
+      editingWorkId = item.id;
+      uploadedPhotoData = "";
+      document.getElementById("catWorkTitle").value = item.title || "";
+      document.getElementById("catWorkMaterial").value = item.material || "";
+      document.getElementById("catWorkSpecs").value = item.specs || "";
+      document.getElementById("catWorkDesc").value = item.desc || "";
+      const memberships = Array.isArray(item.groups) ? item.groups.slice() : (item.group ? [item.group] : []);
+      if (item.group && !memberships.includes(item.group)) memberships.unshift(item.group);
+      document.querySelectorAll('#catWorkGroupsChecks input[name="targetGrp"]').forEach(x => x.checked = memberships.includes(x.value));
+      const image = item.image || item.imageUrl || "";
+      const imageUrlField = document.getElementById("catWorkPhotoUrl");
+      imageUrlField.value = image && !/^data:image\//i.test(image) ? image : "";
+      const preview = document.getElementById("catWorkPhotoPreview");
+      if (preview) {
+        if (image) { preview.src = image; preview.style.display = "block"; }
+        else { preview.removeAttribute("src"); preview.style.display = "none"; }
+      }
+      const submitBtn = document.getElementById("catWorkSubmitBtn");
+      if (submitBtn) submitBtn.textContent = "💾 حفظ تعديلات العمل";
+      const cancelBtn = document.getElementById("catWorkCancelEditBtn");
+      if (cancelBtn) cancelBtn.style.display = "inline-block";
+      const removeWrap = document.getElementById("catWorkRemovePhotoWrap");
+      if (removeWrap) removeWrap.style.display = image ? "block" : "none";
+      const status = document.getElementById("catWorkFormStatus");
+      if (status) status.textContent = "أنت تعدّل عملاً محفوظاً. لن يتغير العمل المنشور حتى تضغط «نشر المعرض مباشرة».";
+      document.getElementById("catAddWorkForm")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("catWorkTitle")?.focus({ preventScroll: true });
+    }
+
+    document.getElementById("catWorkCancelEditBtn")?.addEventListener("click", () => resetWorkFormMode());
+
+    document.getElementById("catWorkPhotoFile")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      const prev = document.getElementById("catWorkPhotoPreview");
+      if (!file) { uploadedPhotoData = ""; if (prev) prev.style.display = "none"; return; }
+      try {
+        uploadedPhotoData = await compressImage(file);
+        if (prev) { prev.src = uploadedPhotoData; prev.style.display = "block"; }
+      } catch (_) {
+        alert("تعذر قراءة الصورة. اختر صورة JPG أو PNG.");
+      }
+    });
+
+    let editingGroupId = null;
+    function resetGroupFormMode() {
+      editingGroupId = null;
+      const form = document.getElementById("catAddGroupForm");
+      if (form) form.reset();
+      const iconEl = document.getElementById("catGrpIcon");
+      if (iconEl) iconEl.value = "✨";
+      const subBtn = document.getElementById("catGrpSubmitBtn");
+      if (subBtn) subBtn.textContent = "إضافة مجموعة جديدة";
+      const cancelBtn = document.getElementById("catGrpCancelEditBtn");
+      if (cancelBtn) cancelBtn.style.display = "none";
+    }
+    document.getElementById("catGrpCancelEditBtn")?.addEventListener("click", resetGroupFormMode);
+
+    document.getElementById("catAddGroupForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cat = loadCatalog();
+      const name = document.getElementById("catGrpName").value.trim();
+      if (!name) return;
+      const payload = {
+        icon: (document.getElementById("catGrpIcon").value || "✨").trim(),
+        name,
+        desc: document.getElementById("catGrpDesc").value.trim(),
+        dailyTitle: document.getElementById("catGrpDailyTitle").value.trim() || ("فكرة اليوم: " + name),
+        dailyText: document.getElementById("catGrpDailyText").value.trim()
+      };
+      if (editingGroupId) {
+        const idx = cat.groups.findIndex(g => g.id === editingGroupId);
+        if (idx !== -1) {
+          cat.groups[idx] = Object.assign({}, cat.groups[idx], payload);
+        }
+      } else {
+        cat.groups.push(Object.assign({ id: makeSlug("grp") }, payload));
+      }
+      if (!saveCatalog(cat)) return;
+      resetGroupFormMode();
+    });
+
+    document.getElementById("catAddWorkForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cat = loadCatalog();
+      const title = document.getElementById("catWorkTitle").value.trim();
+      const desc = document.getElementById("catWorkDesc").value.trim();
+      if (!title || !desc) { alert("أدخل اسم العمل والوصف أولاً."); return; }
+      const selected = Array.from(document.querySelectorAll('#catWorkGroupsChecks input[name="targetGrp"]:checked')).map(x => x.value);
+      if (!cat.groups.length) { alert("أنشئ مجموعة واحدة على الأقل قبل حفظ العمل."); return; }
+      if (editingWorkId && !selected.length) { alert("اختر مجموعة واحدة على الأقل لهذا العمل."); return; }
+      const targetGroups = selected.length ? selected : cat.groups.map(g => g.id);
+      const existingIndex = editingWorkId ? cat.ideas.findIndex(x => String(x.id) === String(editingWorkId)) : -1;
+      if (editingWorkId && existingIndex < 0) { alert("لم يُعثر على العمل المراد تعديله. حدّث القائمة ثم حاول مجدداً."); resetWorkFormMode(); return; }
+      const existing = existingIndex >= 0 ? cat.ideas[existingIndex] : null;
+      const imgUrl = document.getElementById("catWorkPhotoUrl").value.trim();
+      const removePhoto = !!document.getElementById("catWorkRemovePhoto")?.checked;
+      const image = removePhoto ? "" : (uploadedPhotoData || imgUrl || (existing ? (existing.image || existing.imageUrl || "") : ""));
+      const payload = {
+        group: targetGroups[0],
+        groups: targetGroups,
+        title,
+        material: document.getElementById("catWorkMaterial").value.trim(),
+        specs: document.getElementById("catWorkSpecs").value.trim(),
+        desc,
+        image
+      };
+      if (existing) {
+        // Preserve the original ID and visual fields so customer favorites/links are not orphaned.
+        cat.ideas[existingIndex] = Object.assign({}, existing, payload);
+        if (Object.prototype.hasOwnProperty.call(existing, "imageUrl")) cat.ideas[existingIndex].imageUrl = image;
+      } else {
+        cat.ideas.unshift(Object.assign({ id: makeSlug("wk"), bg: "#f1ece6", stroke: "#6c584c", pattern: "arch" }, payload));
+      }
+      if (!saveCatalog(cat)) return;
+      resetWorkFormMode();
+      const status = document.getElementById("catWorkFormStatus");
+      if (status) status.textContent = existing ? "✅ تم حفظ تعديل العمل محلياً. اضغط «نشر المعرض مباشرة» لإظهاره للزبائن." : "✅ تمت إضافة العمل محلياً. اضغط «نشر المعرض مباشرة» لإظهاره للزبائن.";
+    });
+
+    document.getElementById("catGroupsList")?.addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit-grp]");
+      if (editBtn) {
+        const cat = loadCatalog();
+        const g = cat.groups.find(x => x.id === editBtn.dataset.editGrp);
+        if (!g) return;
+        editingGroupId = g.id;
+        document.getElementById("catGrpIcon").value = g.icon || "✨";
+        document.getElementById("catGrpName").value = g.name || "";
+        document.getElementById("catGrpDesc").value = g.desc || "";
+        document.getElementById("catGrpDailyTitle").value = g.dailyTitle || "";
+        document.getElementById("catGrpDailyText").value = g.dailyText || "";
+        const subBtn = document.getElementById("catGrpSubmitBtn");
+        if (subBtn) subBtn.textContent = "💾 حفظ تعديلات المجموعة";
+        const cancelBtn = document.getElementById("catGrpCancelEditBtn");
+        if (cancelBtn) cancelBtn.style.display = "inline-block";
+        document.getElementById("catAddGroupForm")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      const btn = e.target.closest("[data-del-grp]");
+      if (!btn) return;
+      const cat = loadCatalog();
+      if (cat.groups.length <= 1) { alert("لا يمكن حذف آخر مجموعة. أضف مجموعة بديلة أولاً."); return; }
+      const deletingId = btn.dataset.delGrp;
+      const fallbackGroup = cat.groups.find(g => g.id !== deletingId);
+      if (!fallbackGroup) return;
+      const validGroupIds = new Set(cat.groups.filter(g => g.id !== deletingId).map(g => g.id));
+      const affected = cat.ideas.filter(it => (Array.isArray(it.groups) ? it.groups.includes(deletingId) : it.group === deletingId));
+      const question = affected.length
+        ? `توجد ${affected.length} أعمال مرتبطة بهذه المجموعة. ستُزال منها، وستُنقل الأعمال التي لا تملك مجموعة أخرى إلى «${fallbackGroup.name}». هل تريد المتابعة؟`
+        : "هل تريد حذف هذه المجموعة؟";
+      if (!confirm(question)) return;
+      cat.ideas = cat.ideas.map(it => {
+        const memberships = Array.isArray(it.groups) ? it.groups.slice() : (it.group ? [it.group] : []);
+        const next = memberships.filter(id => id !== deletingId && validGroupIds.has(id));
+        if (!memberships.includes(deletingId) && next.length === memberships.length && (it.group !== deletingId || validGroupIds.has(it.group))) return it;
+        const finalGroups = next.length ? next : [fallbackGroup.id];
+        return Object.assign({}, it, { groups: finalGroups, group: finalGroups.includes(it.group) ? it.group : finalGroups[0] });
+      });
+      cat.groups = cat.groups.filter(g => g.id !== deletingId);
+      if (!saveCatalog(cat)) return;
+      if (editingGroupId === deletingId) resetGroupFormMode();
+    });
+
+    document.getElementById("openFullGalleryEditorBtn")?.addEventListener("click", () => {
+      document.getElementById("catWorksList")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("catWorksList")?.addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit-work]");
+      if (editBtn) { beginWorkEdit(editBtn.dataset.editWork); return; }
+      const btn = e.target.closest("[data-del-work]");
+      if (!btn) return;
+      if (!confirm("حذف هذا العمل من المعرض؟ لن يُحذف أي طلب أو فاتورة مرتبطة به.")) return;
+      const cat = loadCatalog();
+      cat.ideas = cat.ideas.filter(it => String(it.id) !== String(btn.dataset.delWork));
+      if (!saveCatalog(cat)) return;
+      if (editingWorkId && String(editingWorkId) === String(btn.dataset.delWork)) resetWorkFormMode();
+    });
+
+    document.getElementById("catExportJsonBtn")?.addEventListener("click", () => {
+      const cat = loadCatalog();
+      cat.schemaVersion = 3;
+      cat.updatedAt = new Date().toISOString();
+      const blob = new Blob([JSON.stringify(cat, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "customer-content.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    document.getElementById("catalogTabBtn")?.addEventListener("click", renderCatalog);
+    renderCatalog();
+  })();
+  </script>
+
+<script>
+(function(){
+  var btn = document.getElementById('adminMoreBtn');
+  var menu = document.getElementById('adminMoreMenu');
+  var pubBtn = document.getElementById('catPublishLiveBtn');
+  var pubStatus = document.getElementById('catPublishLiveStatus');
+
+  function showStatus(msg, ok){
+    if (!pubStatus) { alert(msg); return; }
+    pubStatus.style.display = 'block';
+    pubStatus.style.color = ok ? '#156b46' : '#9a2f22';
+    pubStatus.textContent = msg;
+  }
+
+  async function publishGalleryLive(){
+    try {
+      var sb = window.__EMPEROR_ADMIN_SB__;
+      var cfg = window.EMPEROR_SUPABASE_CONFIG;
+      if (!sb || !cfg) { showStatus('تعذّر الوصول إلى إعدادات Supabase.', false); return; }
+      var sessRes = await sb.auth.getSession();
+      var sess = sessRes && sessRes.data && sessRes.data.session;
+      if (!sess || !sess.access_token) { showStatus('سجّل الدخول بحساب المدير أولاً.', false); return; }
+      var catalog = window.__EMP_CATALOG_ADMIN_API__ && window.__EMP_CATALOG_ADMIN_API__.load
+        ? window.__EMP_CATALOG_ADMIN_API__.load()
+        : null;
+      if (!catalog || !Array.isArray(catalog.groups) || !Array.isArray(catalog.ideas)) {
+        showStatus('لم يتم العثور على قائمة المعرض الحالية. افتح تبويب «المعرض والمجموعات» ثم أعد المحاولة.', false);
+        return;
+      }
+      showStatus('جارٍ نشر قائمة المعرض الحالية...', true);
+      var payload = {
+        schemaVersion: Number(catalog.schemaVersion || 3),
+        updatedAt: new Date().toISOString(),
+        company: catalog.company || { name: 'الإمبراطور لصناعة الإعلان والديكور', whatsappPhone: '967773009047' },
+        groups: catalog.groups,
+        ideas: catalog.ideas
+      };
+      var res = await fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/emperor_site_gallery', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': cfg.anonKey,
+          'Authorization': 'Bearer ' + sess.access_token,
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify({ id: 'main', payload: payload, updated_at: payload.updatedAt, updated_by: sess.user.id })
+      });
+      if (!res.ok) {
+        var t = await res.text();
+        showStatus('تعذّر النشر المباشر — تأكد من تنفيذ SQL جدول emperor_site_gallery أولاً. (' + res.status + ')', false);
+        return;
+      }
+      showStatus('✅ تم إرسال قائمة المعرض الحالية إلى Supabase بنجاح. ظهورها للزبائن يعتمد على اتصال نسخة تطبيق الزبائن بجدول emperor_site_gallery.', true);
+    } catch (e) {
+      showStatus('خطأ أثناء النشر: ' + (e && e.message ? e.message : e), false);
+    }
+  }
+
+  if (pubBtn) pubBtn.addEventListener('click', publishGalleryLive);
+
+  if (btn && menu) {
+    function close(){ menu.classList.remove('open'); }
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      if (window.EmpUiPrefs) {
+        var th = document.getElementById('adminThemeItem');
+        var fn = document.getElementById('adminFontItem');
+        if (th) th.textContent = window.EmpUiPrefs.themeLabel();
+        if (fn) fn.textContent = window.EmpUiPrefs.fontLabel();
+      }
+      menu.classList.toggle('open');
+    });
+    document.addEventListener('click', function(e){ if (!menu.contains(e.target) && e.target !== btn) close(); });
+    menu.addEventListener('click', function(e){
+      var it = e.target.closest('[data-admin-act]');
+      if (!it) return;
+      var act = it.getAttribute('data-admin-act');
+      close();
+      if (act === 'refresh') window.location.reload();
+      else if (act === 'publish') publishGalleryLive();
+      else if (act === 'erp') { window.location.href = './erp-center.html'; }
+      else if (act === 'sla') { if (typeof window.openAdminSlaMonitor === 'function') window.openAdminSlaMonitor(); }
+      else if (act === 'ideas_inbox') { if (typeof window.openAdminIdeasInbox === 'function') window.openAdminIdeasInbox(); }
+      else if (act === 'theme' && window.EmpUiPrefs) window.EmpUiPrefs.toggleTheme();
+      else if (act === 'font' && window.EmpUiPrefs) window.EmpUiPrefs.toggleFont();
+      else if (act === 'about') alert('الإمبراطور الإدارة\nالإصدار: 5.0.0\nلوحة إدارة مستقلة ومحمية بصلاحية admin.');
+      else if (act === 'logout') {
+        var out = document.getElementById('ownerSignOutBtn');
+        if (out) out.click();
+      }
+    });
+  }
+})();
+</script>
+
+
+<style>
+  .adm-ideas-backdrop{position:fixed;inset:0;z-index:9996;background:rgba(15,28,36,.72);display:none;align-items:center;justify-content:center;padding:16px}
+  .adm-ideas-backdrop.open{display:flex}
+  .adm-ideas-card{width:100%;max-width:600px;max-height:86vh;overflow:auto;background:#fffdf9;border:1px solid #d9d1c3;border-radius:16px;padding:16px;color:#172b36}
+  html.emp-dark .adm-ideas-card{background:#1b252b;color:#eef2f4;border-color:#2e3d46}
+  .adm-idea-row{border:1px solid #dfd8ca;border-radius:12px;padding:10px;margin-top:8px;background:#fff}
+  html.emp-dark .adm-idea-row{background:#12181c;border-color:#2e3d46}
+  .adm-idea-meta{font-size:.73rem;color:#627078;margin-bottom:4px}
+</style>
+<div class="adm-ideas-backdrop" id="admIdeasInboxModal" role="dialog" aria-modal="true">
+  <section class="adm-ideas-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h3 style="margin:0;font-size:1rem">💡 الأفكار المقترحة الواردة (للإدارة فقط)</h3>
+      <button type="button" id="admIdeasInboxClose" style="border:none;background:#ebe6dc;color:#172b36;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer">إغلاق</button>
+    </div>
+    <p style="font-size:.76rem;color:#5f6b70;margin:6px 0 10px">تظهر هنا أفكار الزبائن والموظفين. يمكنك مراجعتها وحفظها أو حذفها دون نشر تلقائي للعامة.</p>
+    <div id="admIdeasInboxList">جارٍ التحميل...</div>
+  </section>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('admIdeasInboxModal');
+  var list = document.getElementById('admIdeasInboxList');
+  var closeBtn = document.getElementById('admIdeasInboxClose');
+  if (!modal || !list) return;
+  if (closeBtn) closeBtn.addEventListener('click', function(){ modal.classList.remove('open'); });
+  modal.addEventListener('click', function(e){ if (e.target === modal) modal.classList.remove('open'); });
+
+  function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  window.openAdminIdeasInbox = async function(){
+    modal.classList.add('open');
+    list.textContent = 'جارٍ جلب الأفكار الواردة...';
+    try {
+      var sb = window.__EMPEROR_ADMIN_SB__;
+      var cfg = window.EMPEROR_SUPABASE_CONFIG;
+      var sessRes = sb ? await sb.auth.getSession() : null;
+      var token = sessRes && sessRes.data && sessRes.data.session && sessRes.data.session.access_token;
+      if (!cfg || !token) { list.textContent = 'سجّل الدخول بحساب المدير أولاً.'; return; }
+      var res = await fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/idea_submissions?select=*&order=created_at.desc&limit=50', {
+        headers: { 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + token },
+        cache: 'no-store'
+      });
+      if (!res.ok) { list.textContent = 'نفّذ أمر SQL الخاص بجدول idea_submissions في Supabase أولاً.'; return; }
+      var rows = await res.json();
+      if (!rows.length) { list.textContent = 'لا توجد أفكار مقترحة جديدة حالياً.'; return; }
+      list.innerHTML = rows.map(function(r){
+        var roleLabel = r.sender_role === 'team' ? 'مصمم / موظف' : 'زبون';
+        var dt = r.created_at ? new Date(r.created_at).toLocaleString('ar-YE') : '';
+        return '<div class="adm-idea-row">'
+          + '<div class="adm-idea-meta">' + roleLabel + (r.sender_name ? ' • ' + esc(r.sender_name) : '') + ' • ' + esc(r.category) + ' • ' + esc(dt) + '</div>'
+          + '<div style="font-weight:800;margin-bottom:3px">' + esc(r.title) + '</div>'
+          + '<div style="font-size:.82rem;line-height:1.55">' + esc(r.description) + '</div>'
+          + '</div>';
+      }).join('');
+    } catch (_) {
+      list.textContent = 'تعذّر جلب الأفكار حالياً.';
+    }
+  };
+})();
+</script>
+
+
+<style>
+  .sla-backdrop{position:fixed;inset:0;z-index:9996;background:rgba(15,28,36,.74);display:none;align-items:center;justify-content:center;padding:14px}
+  .sla-backdrop.open{display:flex}
+  .sla-card{width:100%;max-width:620px;max-height:86vh;overflow:auto;background:#fffdf9;border:1px solid #d9d1c3;border-radius:16px;padding:16px;color:#172b36}
+  html.emp-dark .sla-card{background:#1b252b;color:#eef2f4;border-color:#2e3d46}
+  .sla-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+  .sla-kpi{background:#f5f3ef;border:1px solid #dfd8ca;border-radius:12px;padding:10px;text-align:center}
+  html.emp-dark .sla-kpi{background:#12181c;border-color:#2e3d46}
+  .sla-kpi strong{display:block;font-size:1.25rem}
+  .sla-kpi span{font-size:.72rem;color:#5f6b70}
+  .sla-row{border:1px solid #dfd8ca;border-radius:10px;padding:9px 10px;margin-top:7px;font-size:.8rem;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .sla-late{border-right:4px solid #b42318;background:#fef3f2}
+  .sla-warn{border-right:4px solid #b54708;background:#fffaeb}
+</style>
+<div class="sla-backdrop" id="admSlaModal" role="dialog" aria-modal="true">
+  <section class="sla-card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;font-size:1rem">⏱️ مراقبة التأخير (SLA) وإحصائيات الطلبات</h3>
+      <button type="button" id="admSlaClose" style="border:none;background:#ebe6dc;color:#172b36;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer">إغلاق</button>
+    </div>
+    <div class="sla-kpis" id="admSlaKpis"></div>
+    <div id="admSlaList">جارٍ الفحص...</div>
+  </section>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('admSlaModal');
+  var kpis = document.getElementById('admSlaKpis');
+  var list = document.getElementById('admSlaList');
+  var closeBtn = document.getElementById('admSlaClose');
+  if (!modal) return;
+  if (closeBtn) closeBtn.addEventListener('click', function(){ modal.classList.remove('open'); });
+  modal.addEventListener('click', function(e){ if (e.target === modal) modal.classList.remove('open'); });
+
+  function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  window.openAdminSlaMonitor = async function(){
+    modal.classList.add('open');
+    kpis.innerHTML = '';
+    list.textContent = 'جارٍ فحص الطلبات النشطة...';
+    try {
+      var sb = window.__EMPEROR_ADMIN_SB__;
+      var cfg = window.EMPEROR_SUPABASE_CONFIG;
+      var sessRes = sb ? await sb.auth.getSession() : null;
+      var token = sessRes && sessRes.data && sessRes.data.session && sessRes.data.session.access_token;
+      if (!cfg || !token) { list.textContent = 'سجّل الدخول بحساب المدير أولاً.'; return; }
+      var res = await fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/inquiries?select=id,reference_code,idea_title,status,created_at,updated_at&order=updated_at.asc&limit=100', {
+        headers: { 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + token },
+        cache: 'no-store'
+      });
+      if (!res.ok) { list.textContent = 'تعذّر جلب الطلبات.'; return; }
+      var rows = await res.json();
+      var now = Date.now();
+      var open = rows.filter(function(r){ return !['closed','completed','resolved','cancelled'].includes(String(r.status||'').toLowerCase()); });
+      var late = open.filter(function(r){ return (now - new Date(r.updated_at || r.created_at).getTime()) >= 24 * 3600000; });
+      var warn = open.filter(function(r){ var h = (now - new Date(r.updated_at || r.created_at).getTime()) / 3600000; return h >= 12 && h < 24; });
+      var today = rows.filter(function(r){ return new Date(r.created_at).toDateString() === new Date().toDateString(); });
+
+      kpis.innerHTML =
+        '<div class="sla-kpi"><strong>' + today.length + '</strong><span>طلبات اليوم</span></div>' +
+        '<div class="sla-kpi"><strong>' + open.length + '</strong><span>طلبات مفتوحة</span></div>' +
+        '<div class="sla-kpi"><strong style="color:#b42318">' + late.length + '</strong><span>متأخرة (+24 ساعة)</span></div>' +
+        '<div class="sla-kpi"><strong style="color:#b54708">' + warn.length + '</strong><span>قاربت التأخير (12–24س)</span></div>';
+
+      var flagged = late.concat(warn);
+      if (!flagged.length) {
+        list.innerHTML = '<div style="padding:10px;color:#156b46;font-weight:700">✅ ممتاز! لا توجد طلبات متأخرة حالياً.</div>';
+        return;
+      }
+      list.innerHTML = flagged.map(function(r){
+        var hrs = Math.floor((now - new Date(r.updated_at || r.created_at).getTime()) / 3600000);
+        var cls = hrs >= 24 ? 'sla-row sla-late' : 'sla-row sla-warn';
+        return '<div class="' + cls + '"><div><b>' + esc(r.reference_code || 'طلب') + '</b> — ' + esc(r.idea_title || '') + '<div style="font-size:.72rem;color:#5f6b70">الحالة: ' + esc(r.status || '') + '</div></div><b>' + hrs + ' ساعة</b></div>';
+      }).join('');
+    } catch (_) {
+      list.textContent = 'تعذّر فحص التأخير حالياً.';
+    }
+  };
+})();
+</script>
+
+  <script src="emp-social-quick.js" defer></script>
+</body>
+</html>

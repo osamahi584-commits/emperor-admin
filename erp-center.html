@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>الإمبراطور ERP — المحاسبة والأرشيف</title>
+<script src="./supabase-config.js"></script>
+<script src="./emp-ui-prefs.js"></script>
+<style>
+  :root{--bg:#f4f1ea;--card:#fffdf9;--ink:#172b36;--muted:#5c6b73;--line:#d9d1c3;--navy:#172b36;--gold:#b48a3e;--ok:#156b46;--bad:#a62b1f;--warn:#a66308}
+  html.emp-dark{--bg:#11171b;--card:#1a2329;--ink:#eef3f6;--muted:#9cb0ba;--line:#2d3d46}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;width:100%;max-width:100vw;overflow-x:hidden;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  body:not(.erp-verified) .erp-shell{display:none!important}
+  body.erp-verified #erpAuthGate{display:none!important}
+  #erpAuthGate{position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;height:100dvh;max-width:100%;overflow-y:auto;z-index:9999;background:linear-gradient(160deg,#10212b,#1b3544);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+  .gate-card{width:100%;max-width:390px;margin:auto;background:#fffdf9;color:#172b36;border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.38);box-sizing:border-box}
+  .gate-card img{height:48px;max-width:100%;width:auto;object-fit:contain;margin:0 auto 10px;display:block}
+  .erp-spinner{width:28px;height:28px;border:3px solid #e4dfd3;border-top-color:#b48a3e;border-radius:50%;margin:8px auto 10px;animation:erpSpin .8s linear infinite}
+  @keyframes erpSpin{to{transform:rotate(360deg)}}
+  .erp-top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .erp-brand{display:flex;align-items:center;gap:10px}
+  .erp-brand img{height:38px;width:auto;background:#f7f4ee;padding:3px 6px;border-radius:8px}
+  .erp-brand h1{margin:0;font-size:1rem}
+  .erp-brand small{display:block;font-size:.72rem;color:var(--muted)}
+  .erp-wrap{max-width:1180px;margin:0 auto;padding:14px}
+  .erp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .erp-tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:10px;font:inherit;font-size:.81rem;font-weight:800;cursor:pointer}
+  .erp-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .kpi span{display:block;font-size:.74rem;color:var(--muted)}
+  .kpi strong{font-size:1.2rem;display:block;margin-top:3px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .panel h2{margin:0 0 10px;font-size:.98rem}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px}
+  label{display:block;font-size:.76rem;font-weight:800;margin-bottom:3px;color:var(--muted)}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit;font-size:.83rem;background:var(--bg);color:var(--ink)}
+  .btn{border:none;border-radius:10px;padding:9px 14px;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn.primary{background:var(--navy);color:#fff}
+  .btn.ok{background:var(--ok);color:#fff}
+  .btn.gold{background:var(--gold);color:#171209}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn.bad{background:var(--bad);color:#fff}
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right;vertical-align:top}
+  th{color:var(--muted);font-weight:800;font-size:.75rem}
+  .tbl-wrap{overflow:auto}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.71rem;font-weight:800}
+  .b-ok{background:#e6f4ec;color:#156b46}
+  .b-warn{background:#fef5e6;color:#9a5b08}
+  .b-bad{background:#fdeceb;color:#a62b1f}
+  .hide{display:none!important}
+  .status{margin-top:8px;font-size:.8rem;font-weight:700}
+</style>
+</head>
+<body>
+
+<section id="erpAuthGate">
+  <div class="gate-card">
+    <img src="./logo-horizontal.png" alt="الإمبراطور">
+    <h2 style="margin:4px 0">مركز ERP والمحاسبة — دخول المدير فقط</h2>
+    <p style="font-size:.8rem;color:#5c6b73;margin:0 0 12px">محمي بتحقق Supabase المباشر (<code>profiles.role === 'admin'</code>).</p>
+    <div id="gateSpinner" class="erp-spinner"></div>
+    <div id="gateMsg" style="font-size:.82rem;font-weight:700;color:#172b36;margin-bottom:12px">جارٍ التحقق من الجلسة...</div>
+    <div style="display:grid;gap:8px;">
+      <button type="button" id="gateRetryBtn" class="btn gold" style="display:none;width:100%;justify-content:center" onclick="window.location.reload()">🔄 إعادة المحاولة</button>
+      <a href="./index.html" class="btn primary" style="text-decoration:none;width:100%;justify-content:center">العودة لتسجيل الدخول في لوحة الإدارة</a>
+    </div>
+  </div>
+</section>
+
+<div class="erp-shell">
+  <header class="erp-top">
+    <div class="erp-brand">
+      <img src="./logo-horizontal.png" alt="الإمبراطور">
+      <div>
+        <h1>الإمبراطور ERP — المحاسبة والأرشيف</h1>
+        <small id="syncModeLabel">تنبيه التخزين: بيانات ERP محلية على هذا الجهاز؛ المزامنة المركزية غير مكتملة</small>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="btn ghost" id="erpThemeBtn">🌙 المظهر</button>
+      <button type="button" class="btn gold" id="erpBackupBtn">⬇ تصدير نسخة JSON</button>
+      <button type="button" class="btn ghost" id="erpRestoreBtn">↻ استعادة نسخة</button>
+      <button type="button" class="btn ghost" id="erpSyncNowBtn">☁ مزامنة الآن</button>
+      <input id="erpRestoreFile" type="file" accept="application/json,.json" hidden>
+      <a href="./index.html" class="btn primary" style="text-decoration:none">← لوحة الإدارة</a>
+    </div>
+  </header>
+
+  <main class="erp-wrap">
+    <nav class="erp-tabs" id="erpTabs">
+      <button class="erp-tab active" data-tab="overview">نظرة عامة</button>
+      <button class="erp-tab" data-tab="ledger">اليومية وميزان المراجعة</button>
+      <button class="erp-tab" data-tab="accounts">دليل الحسابات</button>
+      <button class="erp-tab" data-tab="docs">الفواتير والسندات والمديونيات</button>
+      <button class="erp-tab" data-tab="inventory">المخزون والمواد</button>
+      <button class="erp-tab" data-tab="archive">الأرشيف والبحث الذكي</button>
+      <button class="erp-tab" data-tab="ai">المساعد الإداري المعتمد</button>
+      <button class="erp-tab" data-tab="audit">سجل التدقيق</button>
+    </nav>
+
+    <section data-pane="overview">
+      <div class="kpis" id="erpKpis"></div>
+      <div class="panel" style="border-color:#d7b46a;background:#fff8eb;color:#5c3d00;">
+        <strong style="font-size:.8rem;">ملاحظة محاسبية:</strong>
+        <span style="font-size:.78rem;">يُحتسب متوسط تكلفة المواد عند الشراء، وتُرحّل تكلفة المواد المخزنية تلقائياً عند البيع أو الصرف اليدوي. يظل الربح تشغيلياً أولياً إلى أن تكتمل المرتجعات والخصومات والتسويات والإقفال والمزامنة المركزية.</span>
+      </div>
+      <div class="panel">
+        <h2>حالة الأمان ومكان حفظ البيانات</h2>
+        <p style="font-size:.82rem;margin:0;color:var(--muted)">
+          بيانات ERP محفوظة حالياً في متصفح هذا الجهاز، وليست بعدُ قاعدة مركزية مشتركة. صدّر نسخة JSON واحفظها خارج الهاتف بانتظام. رُفع المرفقات المالية معطّل مؤقتاً لأن مساحة التخزين العامة لا تصلح لحفظ الفواتير الخاصة؛ سيُعاد تفعيله بعد إعداد مساحة خاصة وسياسات وصول خادمية. لا تمسح بيانات المتصفح قبل اكتمال المزامنة المركزية.
+        </p>
+      </div>
+      <div class="panel">
+        <h2>آخر القيود والعمليات المسجلة</h2>
+        <div class="tbl-wrap" id="overviewRecent"></div>
+      </div>
+    </section>
+
+    <section data-pane="ledger" class="hide">
+      <div class="panel">
+        <h2>إضافة قيد محاسبي مزدوج (مدين = دائن)</h2>
+        <form id="jeForm">
+          <div class="row">
+            <div><label>البيان / الوصف</label><input id="jeMemo" placeholder="مثال: تحصيل دفعة مشروع فندق" required></div>
+            <div><label>رقم المرجع (اختياري)</label><input id="jeRef" placeholder="EMP-..."></div>
+          </div>
+          <div class="row">
+            <div><label>حساب المدين (من حـ/)</label><select id="jeDebitAcct"></select></div>
+            <div><label>حساب الدائن (إلى حـ/)</label><select id="jeCreditAcct"></select></div>
+            <div><label>المبلغ</label><input id="jeAmount" type="number" step="0.01" min="0.01" required></div>
+            <div><label for="jeDate">تاريخ القيد (يشمل الأرصدة الافتتاحية)</label><input id="jeDate" type="date" required></div>
+          </div>
+          <p style="font-size:.76rem;color:var(--muted);margin:4px 0 10px">لبداية التشغيل، سجّل الأرصدة الافتتاحية بتاريخ بدء العمل بقيد مزدوج متوازن؛ مثال: من حـ/ الصندوق أو البنك إلى حـ/ رأس المال. وأدخل أرصدة العملاء والموردين والمخزون بقيودها المقابلة الصحيحة.</p>
+          <button class="btn ok" type="submit">ترحيل القيد المزدوج</button>
+          <div class="status" id="jeStatus"></div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>ميزان المراجعة الحي (Trial Balance)</h2>
+        <div class="tbl-wrap" id="trialBalanceBox"></div>
+      </div>
+      <div class="panel">
+        <h2>دفتر اليومية (مع خاصية القيد العكسي الموثق)</h2>
+        <div class="tbl-wrap" id="journalListBox"></div>
+      </div>
+    </section>
+
+    <section data-pane="accounts" class="hide">
+      <div class="panel">
+        <h2>دليل الحسابات — تأسيس الحسابات من البداية</h2>
+        <p style="font-size:.78rem;color:var(--muted);margin:0 0 12px">الحسابات الافتراضية أساسية ولا يمكن حذفها. يمكنك إضافة حسابات مستقلة للقيود اليدوية، وإيقاف الحساب غير المستخدم فقط. لا يمكن إيقاف حساب له قيود مرتبطة به.</p>
+        <form id="accountForm">
+          <div class="row">
+            <div><label for="newAccountCode">رمز الحساب (4 إلى 8 أرقام)</label><input id="newAccountCode" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" placeholder="مثال: 1210" required></div>
+            <div><label for="newAccountName">اسم الحساب</label><input id="newAccountName" maxlength="70" placeholder="مثال: عملاء المشاريع" required></div>
+            <div><label for="newAccountType">طبيعة الحساب</label><select id="newAccountType" required><option value="asset">أصول</option><option value="liability">التزامات</option><option value="equity">حقوق ملكية</option><option value="revenue">إيرادات</option><option value="expense">مصروفات وتكاليف</option></select></div>
+          </div>
+          <button class="btn primary" type="submit">＋ إضافة الحساب</button>
+          <div class="status" id="accountStatus" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>الحسابات المسجلة وأرصدتها</h2>
+        <div class="tbl-wrap" id="accountsListBox"></div>
+      </div>
+    </section>
+
+    <section data-pane="docs" class="hide">
+      <div class="panel">
+        <h2>إنشاء مستند (عرض سعر / فاتورة مبيعات / فاتورة شراء / سند قبض / سند صرف)</h2>
+        <form id="docForm">
+          <div class="row">
+            <div>
+              <label>نوع المستند</label>
+              <select id="docType">
+                <option value="quotation">عرض سعر للعميل (لا يؤثر مالياً أو على المخزون)</option>
+                <option value="sales_invoice">فاتورة مبيعات (آجل / نقدي — ترحيل مستقل للمواد والخدمات وخصم المخزون)</option>
+                <option value="receipt">سند قبض من عميل</option>
+                <option value="purchase_bill">فاتورة مشتريات من مورد (تُضاف للمخزون تلقائياً)</option>
+                <option value="payment">سند صرف لمورد / مصروف</option>
+              </select>
+            </div>
+            <div><label>اسم العميل / المورد</label><input id="docParty" placeholder="اسم الجهة أو العميل" required></div>
+            <div><label>المبلغ</label><input id="docAmount" type="number" step="0.01" min="0.01" required></div>
+          </div>
+          <div class="row">
+            <div><label>مرجع الطلب (اختياري)</label><input id="docRef" placeholder="EMP-..."></div>
+            <div><label>ملاحظات / تفاصيل</label><input id="docNotes" placeholder="وصف البنود أو الدفعة"></div>
+          </div>
+          <div class="row">
+            <div id="docSalesAccountWrap" class="hide">
+              <label for="salesDebitAccount">طريقة تحصيل فاتورة المبيعات</label>
+              <select id="salesDebitAccount">
+                <option value="1200">آجل — على حساب العميل</option>
+                <option value="1010">نقداً — الصندوق</option>
+                <option value="1020">حوالة / بنك</option>
+                <option value="1100">تحصيل في عهدة نقدية</option>
+              </select>
+            </div>
+            <div id="docPurchaseAccountWrap" class="hide">
+              <label for="purchaseCreditAccount">طريقة سداد فاتورة المشتريات</label>
+              <select id="purchaseCreditAccount">
+                <option value="2010">آجل — مستحق للمورد</option>
+                <option value="1010">مدفوع نقداً — الصندوق</option>
+                <option value="1020">مدفوع حوالة / بنك</option>
+                <option value="1100">مدفوع من عهدة نقدية</option>
+              </select>
+            </div>
+            <div id="docReceiptAccountWrap" class="hide">
+              <label for="receiptCashAccount">إيداع سند القبض في</label>
+              <select id="receiptCashAccount">
+                <option value="1010">الصندوق</option>
+                <option value="1020">البنك / الحوالات</option>
+                <option value="1100">العهدة النقدية</option>
+              </select>
+            </div>
+            <div id="docPaymentAccountsWrap" class="hide">
+              <label for="paymentDebitAccount">تصنيف سند الصرف</label>
+              <select id="paymentDebitAccount">
+                <option value="2010">سداد مستحقات مورد</option>
+                <option value="5010">تكلفة مواد وإنتاج</option>
+                <option value="5020">مصروف تشغيل عام</option>
+                <option value="5030">رواتب وأجور</option>
+                <option value="5040">إيجارات</option>
+                <option value="5050">كهرباء ومياه واتصالات</option>
+                <option value="5060">تسويق وإعلان</option>
+                <option value="5070">نقل وشحن</option>
+                <option value="5080">صيانة</option>
+                <option value="5090">مصروفات أخرى</option>
+              </select>
+              <label for="paymentCashAccount" style="margin-top:7px;">الصرف من</label>
+              <select id="paymentCashAccount">
+                <option value="1010">الصندوق</option>
+                <option value="1020">البنك / الحوالات</option>
+                <option value="1100">العهدة النقدية</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="docItemsWrap" style="border:1px dashed var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+              <strong style="font-size:.82rem">📦 بيان المواد / الخدمات (إيراد الخدمات 4020 والمواد 4010؛ المواد المخزنية تعرض رصيدها لحظياً)</strong><datalist id="erpInventoryDatalist"></datalist>
+              <button type="button" class="btn ghost" id="addDocItemBtn" style="padding:5px 10px;font-size:.75rem">+ إضافة بند / مادة</button>
+            </div>
+            <div id="docItemsList"></div>
+            <div id="docItemsTotalHint" style="font-size:.75rem;color:var(--muted);margin-top:4px"></div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>مرفق PDF (متوقف مؤقتاً لحماية سرية الفواتير حتى إعداد تخزين خاص)</label>
+              <input id="docPdfFile" type="file" accept="application/pdf,.pdf">
+            </div>
+          </div>
+
+          <button class="btn primary" type="submit">اعتماد المستند + توليد القيد التلقائي</button>
+          <div class="status" id="docStatus"></div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>أرصدة العملاء والموردين وكشف المديونيات</h2>
+        <div class="tbl-wrap" id="partyBalancesBox"></div>
+      </div>
+      <div class="panel">
+        <h2>سجل المستندات والفواتير</h2>
+        <div class="tbl-wrap" id="docsListBox"></div>
+      </div>
+    </section>
+
+    <section data-pane="inventory" class="hide">
+      <div class="panel">
+        <h2>حركة مخزون (إدخال / إخراج مادة)</h2>
+        <form id="invForm">
+          <div class="row">
+            <div><label>اسم المادة</label><input id="invName" list="erpInventoryDatalist" placeholder="مثال: لوح MDF 18 ملم" required></div>
+            <div><label>الوحدة</label><input id="invUnit" value="لوح" required></div>
+            <div><label>نوع الحركة</label><select id="invDir"><option value="in">إدخال مخزون / رصيد افتتاحي</option><option value="out">إخراج / صرف للإنتاج</option></select></div>
+            <div><label>الكمية</label><input id="invQty" type="number" step="0.01" min="0.01" required></div>
+            <div><label id="invCostLabel">تكلفة الوحدة عند الإدخال</label><input id="invCost" type="number" step="0.01" min="0.01" value="0"></div>
+          </div>
+          <div class="row">
+            <div><label id="invCounterLabel" for="invCounterAccount">الحساب المقابل للحركة</label><select id="invCounterAccount"></select></div>
+            <div style="font-size:.74rem;color:var(--muted);align-self:end">تُنشأ حركة محاسبية تلقائياً بقيمة الكمية × تكلفة الوحدة، ويُمنع إخراج كمية أكبر من الرصيد المتاح.</div>
+          </div>
+          <div class="row">
+            <div>
+              <label>مرفق PDF للمخزون (متوقف مؤقتاً حتى إعداد تخزين خاص)</label>
+              <input id="invPdfFile" type="file" accept="application/pdf,.pdf">
+            </div>
+          </div>
+          <button class="btn ok" type="submit">تسجيل الحركة + القيد المحاسبي</button>
+          <div class="status" id="invStatus" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>الأرصدة الحالية للمستودع</h2>
+        <div class="tbl-wrap" id="invListBox"></div>
+      </div>
+    </section>
+
+    <section data-pane="archive" class="hide">
+      <div class="panel">
+        <h2>الأرشيف المحلي والبحث في سجلات هذا الجهاز</h2>
+        <div class="row">
+          <input id="archiveSearchInput" placeholder="ابحث باسم عميل، مورد، رقم طلب، فاتورة، أو بيان قيد...">
+          <button type="button" class="btn primary" id="archiveSearchBtn" style="flex:0 0 auto;width:auto">بحث فوري</button>
+        </div>
+        <div class="tbl-wrap" id="archiveResultsBox"></div>
+      </div>
+    </section>
+
+    <section data-pane="ai" class="hide">
+      <div class="panel">
+        <h2>المساعد الإداري (تحليل السجلات المحلية + موافقة قبل التنفيذ)</h2>
+        <p style="font-size:.8rem;color:var(--muted);margin:0 0 10px">
+          لا يملك المساعد صلاحية تعديل أو حذف تلقائي. يقرأ بيانات ERP المحفوظة محلياً على هذا الجهاز فقط، ويقترح تقارير بانتظار موافقتك الصريحة. لا يعتبر بديلاً عن مزامنة خادمية كاملة.
+        </p>
+        <div class="row">
+          <div>
+            <label>الدور المطلوب للمساعد</label>
+            <select id="aiRoleSelect">
+              <option value="cfo">المدير المالي (سيولة، مديونيات، أرباح)</option>
+              <option value="accountant">المحاسب (توازن القيود وميزان المراجعة)</option>
+              <option value="inventory">أمين المخزون (نواقص ومواد منخفضة)</option>
+              <option value="crm">مدير العملاء (أكبر العملاء والمستحقات)</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn gold" id="aiRunReportBtn">تشغيل التحليل من السجلات الفعلية</button>
+        <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+        <label for="aiCmdInput">🗣️ أوامر المساعد الذكي بالعربية (كتابة أو بالصوت — يجهّز العملية وتوافق أنت قبل التنفيذ)</label>
+        <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+          <input id="aiCmdInput" style="flex:1;min-width:220px" placeholder="مثال: فاتورة مورد شركة النخبة بمبلغ 15000  أو  فاتورة مبيعات أحمد بمبلغ 8500  أو  سند قبض خالد بمبلغ 3000">
+          <button type="button" class="btn ghost" id="aiVoiceBtn">🎙️ إملاء صوتي</button>
+          <button type="button" class="btn primary" id="aiParseCmdBtn">تجهيز الأمر</button>
+        </div>
+        <div id="aiProposalBox" class="hide" style="background:#fef8ec;border:1px solid #d9b56a;border-radius:12px;padding:12px;margin-bottom:10px;color:#3d2f12">
+          <div id="aiProposalText" style="font-size:.84rem;font-weight:700;margin-bottom:8px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn ok" id="aiApproveExecBtn">✅ اعتماد وتنفيذ العملية</button>
+            <button type="button" class="btn ghost" id="aiCancelPropBtn">إلغاء</button>
+          </div>
+        </div>
+        <div id="aiReportOutput" style="margin-top:12px;white-space:pre-line;font-size:.84rem;background:var(--bg);padding:12px;border-radius:12px;border:1px solid var(--line)">اختر دوراً واضغط «تشغيل التحليل» أو اكتب/سجّل أمراً محاسبياً أعلاه.</div>
+      </div>
+    </section>
+
+    <section data-pane="audit" class="hide">
+      <div class="panel">
+        <h2>سجل تدقيق محلي (Audit Log)</h2>
+        <div class="tbl-wrap" id="auditLogBox"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+  const cfg = window.EMPEROR_SUPABASE_CONFIG || {};
+  const ERP_KEY = "emperor_erp_v1";
+  let sb = null;
+  let adminUser = null;
+  let adminToken = null;
+  let supabaseReady = false; // legacy flag retained for compatible UI paths
+  let cloudReady = false;
+  let cloudRevision = 0;
+  let cloudSyncTimer = null;
+  let cloudSyncInFlight = false;
+  let cloudDirty = false;
+  let cloudConflict = false;
+  let cloudHydrating = false;
+
+  const DEFAULT_ACCOUNTS = [
+    { code: "1010", name: "الصندوق النقدي", type: "asset" },
+    { code: "1020", name: "البنك والحوالات", type: "asset" },
+    { code: "1100", name: "العهد النقدية", type: "asset" },
+    { code: "1200", name: "العملاء والذمم المدينة", type: "asset" },
+    { code: "1210", name: "دفعات مقدمة للموردين", type: "asset" },
+    { code: "1300", name: "المخزون والمواد الخام", type: "asset" },
+    { code: "1400", name: "المعدات والأصول الثابتة", type: "asset" },
+    { code: "1500", name: "المصروفات المدفوعة مقدماً", type: "asset" },
+    { code: "2010", name: "الموردون والذمم الدائنة", type: "liability" },
+    { code: "2020", name: "رواتب ومستحقات موظفين", type: "liability" },
+    { code: "2030", name: "التزامات أخرى", type: "liability" },
+    { code: "3010", name: "رأس المال", type: "equity" },
+    { code: "3020", name: "جاري المالك", type: "equity" },
+    { code: "4010", name: "إيرادات المبيعات والتصنيع", type: "revenue" },
+    { code: "4020", name: "إيرادات التصميم والخدمات والتركيب", type: "revenue" },
+    { code: "5010", name: "تكلفة المواد والإنتاج", type: "expense" },
+    { code: "5020", name: "مصروفات تشغيل عامة", type: "expense" },
+    { code: "5030", name: "الرواتب والأجور", type: "expense" },
+    { code: "5040", name: "الإيجارات", type: "expense" },
+    { code: "5050", name: "الكهرباء والمياه والاتصالات", type: "expense" },
+    { code: "5060", name: "التسويق والإعلان", type: "expense" },
+    { code: "5070", name: "النقل والشحن", type: "expense" },
+    { code: "5080", name: "الصيانة", type: "expense" },
+    { code: "5090", name: "مصروفات أخرى", type: "expense" }
+  ];
+
+  function emptyState(){
+    return { accounts: DEFAULT_ACCOUNTS.map(a => ({ ...a, system: true, active: true })), journal: [], docs: [], inventory: {}, audit: [], seq: {} };
+  }
+  function normalizeState(s){
+    const out = s && typeof s === "object" ? s : emptyState();
+    const byCode = new Map();
+    (Array.isArray(out.accounts) ? out.accounts : []).forEach(a => {
+      if (a && /^\d{4,8}$/.test(String(a.code || ""))) byCode.set(String(a.code), { ...a, code: String(a.code), active: a.active !== false });
+    });
+    DEFAULT_ACCOUNTS.forEach(a => byCode.set(a.code, { ...a, system: true, active: true }));
+    out.accounts = Array.from(byCode.values());
+    out.journal = Array.isArray(out.journal) ? out.journal : [];
+    out.docs = Array.isArray(out.docs) ? out.docs : [];
+    out.audit = Array.isArray(out.audit) ? out.audit : [];
+    out.inventory = out.inventory && typeof out.inventory === "object" && !Array.isArray(out.inventory) ? out.inventory : {};
+    out.seq = out.seq && typeof out.seq === "object" ? out.seq : {};
+    return out;
+  }
+  function loadState(){
+    try {
+      const s = JSON.parse(localStorage.getItem(ERP_KEY) || "null");
+      if (s && typeof s === "object") return normalizeState(s);
+    } catch(_) {}
+    return emptyState();
+  }
+  let saveFailureShownAt = 0;
+  let stateTransactionDepth = 0;
+  const afterCommitQueue = [];
+  function saveState(){
+    // During a business transaction, every mutation is persisted once at commit.
+    if (stateTransactionDepth > 0) return true;
+    try {
+      localStorage.setItem(ERP_KEY, JSON.stringify(state));
+      if (cloudReady && !cloudHydrating) queueCloudSync();
+      return true;
+    } catch(e) {
+      console.error("ERP local save failed", e);
+      if (Date.now() - saveFailureShownAt > 8000) {
+        saveFailureShownAt = Date.now();
+        alert("تعذّر حفظ البيانات في هذا الجهاز بسبب امتلاء مساحة المتصفح. تم إلغاء العملية الحالية ولم يُعتمد جزء منها. صدّر نسخة احتياطية وتحقق من مساحة الجهاز قبل إعادة المحاولة.");
+      }
+      return false;
+    }
+  }
+  function afterStateCommit(task){
+    if (stateTransactionDepth > 0) { afterCommitQueue.push(task); return; }
+    try { Promise.resolve(task()).catch(err => console.warn("ERP remote sync failed", err)); }
+    catch(err) { console.warn("ERP remote sync failed", err); }
+  }
+  function atomicStateChange(work){
+    const snapshot = JSON.parse(JSON.stringify(state));
+    const queueStart = afterCommitQueue.length;
+    stateTransactionDepth++;
+    let result;
+    try { result = work(); }
+    catch(err) {
+      stateTransactionDepth--;
+      state = snapshot;
+      afterCommitQueue.splice(queueStart);
+      saveState();
+      throw err;
+    }
+    stateTransactionDepth--;
+    if (!saveState()) {
+      state = snapshot;
+      afterCommitQueue.splice(queueStart);
+      saveState();
+      throw new Error("تعذّر حفظ العملية كاملة في مساحة المتصفح؛ أُلغيت العملية ولم يُعتمد القيد أو المستند أو حركة المخزون.");
+    }
+    const committedTasks = afterCommitQueue.splice(queueStart);
+    committedTasks.forEach(task => afterStateCommit(task));
+    return result;
+  }
+  let state = loadState();
+
+  function setCloudStatus(message, kind = "ok") {
+    const el = document.getElementById("syncModeLabel");
+    if (!el) return;
+    el.textContent = message;
+    el.style.color = kind === "error" ? "#b3261e" : kind === "pending" ? "#9b6a08" : "#176b49";
+  }
+
+  function hasBusinessData(s) {
+    return !!(s && ((Array.isArray(s.docs) && s.docs.length) ||
+      (Array.isArray(s.journal) && s.journal.length) ||
+      (Array.isArray(s.audit) && s.audit.length) ||
+      (s.inventory && Object.keys(s.inventory).length)));
+  }
+
+  function queueCloudSync() {
+    if (!cloudReady || cloudConflict) return;
+    cloudDirty = true;
+    setCloudStatus("توجد تغييرات محلية بانتظار المزامنة المركزية…", "pending");
+    if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => { cloudSyncTimer = null; flushCloudSync(); }, 650);
+  }
+
+  async function flushCloudSync() {
+    if (!cloudReady || !sb || !adminUser || cloudConflict) return false;
+    if (cloudSyncInFlight) { cloudDirty = true; return false; }
+    if (!cloudDirty) return true;
+    cloudSyncInFlight = true;
+    cloudDirty = false;
+    let retryAfterSuccess = false;
+    const snapshot = JSON.parse(JSON.stringify(state));
+    try {
+      const { data, error } = await sb.rpc("emperor_erp_save_state", {
+        p_state: snapshot,
+        p_expected_revision: cloudRevision
+      });
+      if (error) throw error;
+      if (!data || data.ok !== true) {
+        if (data && data.conflict) {
+          cloudConflict = true;
+          cloudDirty = true;
+          setCloudStatus("تعارض مزامنة: توجد نسخة أحدث على الخادم. أوقفنا الكتابة لحماية البيانات؛ صدّر نسخة محلية ثم حدّث الصفحة.", "error");
+          return false;
+        }
+        throw new Error((data && data.message) || "لم يؤكد الخادم حفظ النسخة.");
+      }
+      cloudRevision = Number(data.revision || cloudRevision + 1);
+      const changedDuringUpload = JSON.stringify(state) !== JSON.stringify(snapshot);
+      if (changedDuringUpload) { cloudDirty = true; retryAfterSuccess = true; }
+      setCloudStatus(`متصل ومزامَن مع Supabase ✓ — الإصدار ${cloudRevision}`, "ok");
+      return true;
+    } catch (err) {
+      cloudDirty = true;
+      console.warn("ERP cloud sync failed", err);
+      setCloudStatus("تعذرت المزامنة المركزية. بقيت التغييرات محفوظة محلياً وستعاد المحاولة عند الاتصال أو من زر «مزامنة الآن». " + String(err.message || err).slice(0, 120), "error");
+      return false;
+    } finally {
+      cloudSyncInFlight = false;
+      if (retryAfterSuccess && cloudDirty && cloudReady && !cloudConflict) {
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => { cloudSyncTimer = null; flushCloudSync(); }, 350);
+      }
+    }
+  }
+
+  async function initializeCloudState() {
+    setCloudStatus("جارٍ تحميل بيانات ERP المركزية…", "pending");
+    const { data, error } = await sb.rpc("emperor_erp_load_state");
+    if (error) throw error;
+    if (!data || data.ok !== true) throw new Error((data && data.message) || "تعذر قراءة سجل ERP المركزي.");
+
+    const localRaw = (() => { try { return JSON.parse(localStorage.getItem(ERP_KEY) || "null"); } catch (_) { return null; } })();
+    const localState = localRaw && typeof localRaw === "object" ? normalizeState(localRaw) : emptyState();
+    cloudRevision = Number(data.revision || 0);
+    cloudHydrating = true;
+    try {
+      if (!data.state) {
+        // First activation: migrate the current local ERP state to the central database.
+        state = localState;
+        const { data: seeded, error: seedError } = await sb.rpc("emperor_erp_save_state", {
+          p_state: state,
+          p_expected_revision: cloudRevision
+        });
+        if (seedError) throw seedError;
+        if (!seeded || seeded.ok !== true) throw new Error((seeded && seeded.message) || "تعذر نقل بيانات ERP الحالية إلى الخادم.");
+        cloudRevision = Number(seeded.revision || 1);
+      } else {
+        const remoteState = normalizeState(data.state);
+        if (hasBusinessData(localState) && !hasBusinessData(remoteState)) {
+          // The server may have been initialized with an empty shell; do not let it
+          // replace a non-empty local ERP state during first activation.
+          state = localState;
+          const { data: seeded, error: seedError } = await sb.rpc("emperor_erp_save_state", {
+            p_state: state,
+            p_expected_revision: cloudRevision
+          });
+          if (seedError) throw seedError;
+          if (!seeded || seeded.ok !== true) throw new Error((seeded && seeded.message) || "تعذر نقل بيانات ERP المحلية إلى النسخة المركزية.");
+          cloudRevision = Number(seeded.revision || cloudRevision + 1);
+        } else {
+          // Preserve a local copy before an existing non-empty cloud snapshot wins.
+          if (hasBusinessData(localState) && JSON.stringify(localState) !== JSON.stringify(remoteState)) {
+            const backup = { savedAt: new Date().toISOString(), note: "نسخة محلية محفوظة تلقائياً قبل اعتماد النسخة المركزية", state: localState };
+            try { localStorage.setItem("emperor_erp_precloud_backup_v1", JSON.stringify(backup)); }
+            catch (_) { throw new Error("لم نتمكن من حفظ نسخة أمان من بيانات ERP المحلية. صدّر نسخة JSON أولاً ثم أعد المحاولة."); }
+          }
+          state = remoteState;
+        }
+      }
+      localStorage.setItem(ERP_KEY, JSON.stringify(state));
+    } finally {
+      cloudHydrating = false;
+    }
+    cloudReady = true;
+    supabaseReady = true;
+    cloudDirty = false;
+    setCloudStatus(`متصل ومزامَن مع Supabase ✓ — الإصدار ${cloudRevision}`, "ok");
+  }
+
+  document.getElementById("erpSyncNowBtn")?.addEventListener("click", async (event) => {
+    const btn = event.currentTarget;
+    btn.disabled = true;
+    if (cloudConflict) {
+      setCloudStatus("يوجد تعارض؛ لا يمكن الكتابة فوق نسخة الخادم. صدّر النسخة المحلية ثم حدّث الصفحة.", "error");
+    } else {
+      cloudDirty = true;
+      await flushCloudSync();
+    }
+    btn.disabled = false;
+  });
+  window.addEventListener("online", () => { if (cloudDirty) flushCloudSync(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && cloudDirty) flushCloudSync(); });
+
+  function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+  function money(n){ return Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function nextSeq(prefix){
+    if (!state.seq) state.seq = {};
+    state.seq[prefix] = (Number(state.seq[prefix] || 0) + 1);
+    saveState();
+    return prefix + "-" + String(state.seq[prefix]).padStart(4, "0");
+  }
+  function uid(p){ return nextSeq(p); }
+
+  function addAudit(action, refId, detail){
+    const rec = { id: uid("AUD"), at: new Date().toISOString(), actor: adminUser?.email || "admin", action, refId, detail };
+    state.audit.unshift(rec);
+    saveState();
+  }
+
+  function postJournal(memo, ref, debitCode, creditCode, amount, reversalOf = null, entryAt = null){
+    const amt = Number(amount);
+    if (!Number.isFinite(amt) || amt <= 0) throw new Error("المبلغ غير صالح");
+    if (debitCode === creditCode) throw new Error("حساب المدين والدائن يجب أن يختلفا");
+    const debitAccount = state.accounts.find(a => a.code === String(debitCode));
+    const creditAccount = state.accounts.find(a => a.code === String(creditCode));
+    if (!debitAccount || !creditAccount) throw new Error("تعذّر العثور على حساب المدين أو الدائن في دليل الحسابات.");
+    if (!reversalOf && (debitAccount.active === false || creditAccount.active === false)) throw new Error("لا يمكن ترحيل قيد على حساب موقوف.");
+    const parsedAt = entryAt ? new Date(entryAt) : new Date();
+    if (!Number.isFinite(parsedAt.getTime())) throw new Error("تاريخ القيد غير صالح.");
+    const entry = {
+      id: uid("JE"),
+      at: parsedAt.toISOString(),
+      memo, ref: ref || "",
+      debit: debitCode, credit: creditCode, amount: amt,
+      status: reversalOf ? "reversal" : "posted",
+      reversalOf,
+      actor: adminUser?.email || "admin"
+    };
+    state.journal.unshift(entry);
+    if (!saveState()) {
+      state.journal.shift();
+      throw new Error("تعذّر حفظ القيد محلياً. لم يتم اعتماد القيد؛ وفّر مساحة تخزين ثم أعد المحاولة.");
+    }
+    addAudit(reversalOf ? "REVERSE_ENTRY" : "POST_ENTRY", entry.id, `${memo} (${money(amt)}) ${debitCode}->${creditCode}`);
+    return entry;
+  }
+
+  function acctName(code){
+    const a = state.accounts.find(x => x.code === code);
+    return a ? `${a.code} — ${a.name}` : code;
+  }
+
+  function computeBalances(){
+    const bal = {};
+    state.accounts.forEach(a => bal[a.code] = { ...a, dr: 0, cr: 0 });
+    state.journal.forEach(j => {
+      if (bal[j.debit]) bal[j.debit].dr += Number(j.amount);
+      if (bal[j.credit]) bal[j.credit].cr += Number(j.amount);
+    });
+    return bal;
+  }
+  function accountTypeTotal(bal, type){
+    return Object.values(bal).filter(a => a.type === type).reduce((sum, a) => {
+      const debitNature = type === "asset" || type === "expense";
+      return sum + (debitNature ? (a.dr - a.cr) : (a.cr - a.dr));
+    }, 0);
+  }
+  const ACCOUNT_TYPE_LABELS = { asset:"أصول", liability:"التزامات", equity:"حقوق ملكية", revenue:"إيرادات", expense:"مصروفات وتكاليف" };
+
+  function computePartyBalances(){
+    const map = {};
+    state.docs.forEach(d => {
+      // Operating/material expenses are not supplier settlements and must not reduce supplier balances.
+      if (d.type === "payment" && d.paymentDebitAccount && d.paymentDebitAccount !== "2010") return;
+      const k = (d.party || "").trim() || "غير محدد";
+      if (!map[k]) map[k] = {
+        party: k, receivable: 0, payable: 0,
+        count: 0, quotes: 0, pieces: 0,
+        totalSales: 0, totalReceipts: 0, totalPurchases: 0, totalPayments: 0
+      };
+      if (d.type === "quotation") { map[k].quotes++; return; }
+      map[k].count++;
+      const itemQtySum = Array.isArray(d.items) ? d.items.reduce((s, it) => s + (Number(it.qty) || 0), 0) : 0;
+      if (d.type === "sales_invoice") {
+        if (!d.salesDebitAccount || d.salesDebitAccount === "1200") map[k].receivable += Number(d.amount);
+        map[k].totalSales += Number(d.amount);
+        map[k].pieces += itemQtySum;
+      } else if (d.type === "receipt") {
+        map[k].receivable -= Number(d.amount);
+        map[k].totalReceipts += Number(d.amount);
+      } else if (d.type === "purchase_bill") {
+        if (!d.purchaseCreditAccount || d.purchaseCreditAccount === "2010") map[k].payable += Number(d.amount);
+        map[k].totalPurchases += Number(d.amount);
+      } else if (d.type === "payment") {
+        map[k].payable -= Number(d.amount);
+        map[k].totalPayments += Number(d.amount);
+      }
+    });
+    return Object.values(map);
+  }
+
+  function renderAll(){
+    // Dropdowns
+    const opts = state.accounts.filter(a => a.active !== false).map(a => `<option value="${esc(a.code)}">${esc(a.code)} — ${esc(a.name)}</option>`).join("");
+    document.getElementById("jeDebitAcct").innerHTML = opts;
+    document.getElementById("jeCreditAcct").innerHTML = opts;
+
+    const bal = computeBalances();
+    const cash = ["1010","1020","1100"].reduce((sum, code) => sum + ((bal[code]?.dr || 0) - (bal[code]?.cr || 0)), 0);
+    const recv = bal["1200"].dr - bal["1200"].cr;
+    const pay = bal["2010"].cr - bal["2010"].dr;
+    const assets = accountTypeTotal(bal, "asset");
+    const liabilities = accountTypeTotal(bal, "liability");
+    const equity = accountTypeTotal(bal, "equity");
+    const rev = accountTypeTotal(bal, "revenue");
+    const exp = accountTypeTotal(bal, "expense");
+    const profit = rev - exp;
+
+    document.getElementById("erpKpis").innerHTML = `
+      <div class="kpi"><span>النقدية (الصندوق والبنك والعهد)</span><strong>${money(cash)}</strong></div>
+      <div class="kpi"><span>مستحقات لنا عند العملاء</span><strong>${money(recv)}</strong></div>
+      <div class="kpi"><span>مستحقات علينا للموردين</span><strong>${money(pay)}</strong></div>
+      <div class="kpi"><span>إجمالي الأصول</span><strong>${money(assets)}</strong></div>
+      <div class="kpi"><span>إجمالي الالتزامات</span><strong>${money(liabilities)}</strong></div>
+      <div class="kpi"><span>حقوق الملكية</span><strong>${money(equity)}</strong></div>
+      <div class="kpi"><span>إجمالي الإيرادات</span><strong>${money(rev)}</strong></div>
+      <div class="kpi"><span>إجمالي المصروفات والتكاليف</span><strong>${money(exp)}</strong></div>
+      <div class="kpi"><span>النتيجة التشغيلية الأولية</span><strong style="color:${profit>=0?'var(--ok)':'var(--bad)'}">${money(profit)}</strong></div>
+      <div class="kpi"><span>إجمالي القيود والمستندات</span><strong>${state.journal.length + state.docs.length}</strong></div>
+    `;
+
+    // Overview recent
+    document.getElementById("overviewRecent").innerHTML = state.journal.length
+      ? `<table><thead><tr><th>القيد</th><th>البيان</th><th>من</th><th>إلى</th><th>المبلغ</th></tr></thead><tbody>` +
+        state.journal.slice(0, 8).map(j => `<tr><td>${esc(j.id)}</td><td>${esc(j.memo)}</td><td>${esc(j.debit)}</td><td>${esc(j.credit)}</td><td><b>${money(j.amount)}</b></td></tr>`).join("") +
+        `</tbody></table>`
+      : `<p style="color:var(--muted);font-size:.82rem">لا توجد قيود مسجلة بعد — ابدأ من تبويب «القيد المزدوج» أو «الفواتير والسندات».</p>`;
+
+    // Trial Balance
+    let totDr = 0, totCr = 0;
+    const tbRows = Object.values(bal).map(b => {
+      totDr += b.dr; totCr += b.cr;
+      return `<tr><td>${esc(b.code)}</td><td>${esc(b.name)}</td><td>${esc(ACCOUNT_TYPE_LABELS[b.type] || b.type)}</td><td>${money(b.dr)}</td><td>${money(b.cr)}</td><td><b>${money(b.dr - b.cr)}</b></td></tr>`;
+    }).join("");
+    const balanced = Math.abs(totDr - totCr) < 0.001;
+    document.getElementById("trialBalanceBox").innerHTML =
+      `<table><thead><tr><th>الرمز</th><th>الحساب</th><th>الطبيعة</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>${tbRows}
+       <tr><th colspan="3">الإجمالي</th><th>${money(totDr)}</th><th>${money(totCr)}</th><th><span class="badge ${balanced?'b-ok':'b-bad'}">${balanced?'متوازن ✓':'غير متوازن'}</span></th></tr></tbody></table>`;
+
+    // Journal List
+    document.getElementById("journalListBox").innerHTML = state.journal.length
+      ? `<table><thead><tr><th>الرقم</th><th>التاريخ</th><th>البيان</th><th>مدين → دائن</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody>` +
+        state.journal.map(j => `<tr>
+          <td>${esc(j.id)}</td>
+          <td>${esc(new Date(j.at).toLocaleDateString("ar-YE"))}</td>
+          <td>${esc(j.memo)} ${j.reversalOf?`<span class="badge b-warn">عكس ${esc(j.reversalOf)}</span>`:""}</td>
+          <td>${esc(j.debit)} → ${esc(j.credit)}</td>
+          <td><b>${money(j.amount)}</b></td>
+          <td>${j.status==="posted"?`<button class="btn ghost" style="padding:4px 8px;font-size:.72rem" data-rev="${esc(j.id)}">قيد عكسي</button>`:`<span class="badge b-warn">عكسي</span>`}</td>
+        </tr>`).join("") + `</tbody></table>`
+      : `<p style="color:var(--muted);font-size:.82rem">لا توجد قيود بعد.</p>`;
+
+    // Inventory autocomplete datalist
+    const dl = document.getElementById("erpInventoryDatalist");
+    if (dl) {
+      dl.innerHTML = Object.values(state.inventory).map(it => `<option value="${esc(it.name)}">${esc(it.qty)} ${esc(it.unit)}</option>`).join("");
+    }
+    if (typeof updateAllStockHints === "function") updateAllStockHints();
+
+    // Party Balances (detailed per customer / supplier)
+    const pbs = computePartyBalances();
+    document.getElementById("partyBalancesBox").innerHTML = pbs.length
+      ? `<table><thead><tr><th>العميل / المورد</th><th>القطع / المستندات</th><th>المبيعات / المقبوض</th><th>المتبقي (مدين / دائن)</th><th>كشف</th></tr></thead><tbody>` +
+        pbs.map(p => `<tr>
+          <td><b>${esc(p.party)}</b></td>
+          <td style="font-size:.76rem">
+            ${p.pieces > 0 ? `<b>${p.pieces}</b> قطعة<br>` : ""}
+            ${p.count} مستند${p.quotes > 0 ? ` • <span class="badge b-warn">${p.quotes} عرض سعر</span>` : ""}
+          </td>
+          <td style="font-size:.76rem">
+            ${p.totalSales > 0 ? `فواتير: ${money(p.totalSales)}<br>` : ""}
+            ${p.totalReceipts > 0 ? `مقبوض: ${money(p.totalReceipts)}<br>` : ""}
+            ${p.totalPurchases > 0 ? `شراء: ${money(p.totalPurchases)}<br>` : ""}
+            ${p.totalPayments > 0 ? `صرف: ${money(p.totalPayments)}` : ""}
+          </td>
+          <td style="font-size:.78rem">
+            ${p.receivable !== 0 ? `<div style="color:${p.receivable > 0 ? 'var(--bad)' : 'var(--ok)'}"><b>لنا: ${money(p.receivable)}</b></div>` : ""}
+            ${p.payable !== 0 ? `<div style="color:var(--warn)"><b>علينا: ${money(p.payable)}</b></div>` : ""}
+            ${p.receivable === 0 && p.payable === 0 ? `<span class="badge b-ok">مصفّى</span>` : ""}
+          </td>
+          <td><button class="btn ghost" style="padding:4px 8px;font-size:.72rem" data-stmt-pdf="${esc(p.party)}">📄 كشف PDF</button></td>
+        </tr>`).join("") + `</tbody></table>`
+      : `<p style="color:var(--muted);font-size:.82rem">لا توجد حركات عملاء أو موردين بعد.</p>`;
+
+    // Docs list (includes quotation with one-tap Convert to Invoice button!)
+    const docLabels = { quotation:"عرض سعر", sales_invoice:"فاتورة مبيعات", receipt:"سند قبض", purchase_bill:"فاتورة شراء", payment:"سند صرف" };
+    document.getElementById("docsListBox").innerHTML = state.docs.length
+      ? `<table><thead><tr><th>المرجع</th><th>النوع</th><th>الجهة</th><th>المبلغ</th><th>تفاصيل وإجراءات</th></tr></thead><tbody>` +
+        state.docs.map(d => {
+          const itemQty = Array.isArray(d.items) ? d.items.reduce((s, it) => s + (Number(it.qty) || 0), 0) : 0;
+          const badgeCls = d.type === "quotation" ? "b-warn" : (d.type === "receipt" ? "b-ok" : "");
+          return `<tr>
+            <td><b>${esc(d.id)}</b>${d.convertedTo ? `<div style="font-size:.69rem;color:var(--ok)">تحوّل إلى ${esc(d.convertedTo)}</div>` : ""}</td>
+            <td><span class="badge ${badgeCls}">${esc(docLabels[d.type]||d.type)}</span></td>
+            <td>${esc(d.party)}</td>
+            <td><b>${money(d.amount)}</b></td>
+            <td>
+              ${esc(d.notes||d.ref||"")}
+              ${d.type === "sales_invoice" ? `<div style="font-size:.72rem;color:var(--muted)">التحصيل: ${esc(acctName(d.salesDebitAccount || "1200"))}</div>` : ""}
+              ${d.type === "purchase_bill" ? `<div style="font-size:.72rem;color:var(--muted)">السداد: ${esc(acctName(d.purchaseCreditAccount || "2010"))}</div>` : ""}
+              ${d.type === "receipt" ? `<div style="font-size:.72rem;color:var(--muted)">الإيداع في: ${esc(acctName(d.cashAccountCode || "1010"))}</div>` : ""}
+              ${d.type === "payment" ? `<div style="font-size:.72rem;color:var(--muted)">التصنيف: ${esc(acctName(d.paymentDebitAccount || "2010"))} • الصرف من: ${esc(acctName(d.cashAccountCode || "1010"))}</div>` : ""}
+              ${Array.isArray(d.items)&&d.items.length ? `<div style="font-size:.72rem;color:var(--muted)">(${d.items.length} مواد • ${itemQty} قطعة/وحدة)</div>` : ""}
+              <div style="margin-top:5px;display:flex;gap:4px;flex-wrap:wrap">
+                ${(d.type === "quotation" && !d.convertedTo) ? `<button class="btn ok" style="padding:3px 8px;font-size:.71rem" data-convert-qt="${esc(d.id)}">🔁 تحويل لفاتورة</button>` : ""}
+                <button class="btn ghost" style="padding:3px 8px;font-size:.71rem" data-doc-pdf="${esc(d.id)}">🖨️ PDF</button>
+                ${d.attachmentUrl ? `<a class="btn ok" style="padding:3px 8px;font-size:.71rem;text-decoration:none" href="${esc(d.attachmentUrl)}" target="_blank" rel="noopener">📎 مرفق PDF</a>` : ""}
+              </div>
+            </td>
+          </tr>`;
+        }).join("") + `</tbody></table>`
+      : `<p style="color:var(--muted);font-size:.82rem">لا توجد مستندات بعد.</p>`;
+
+    // Inventory
+    const invItems = Object.values(state.inventory);
+    document.getElementById("invListBox").innerHTML = invItems.length
+      ? `<table><thead><tr><th>المادة</th><th>الكمية المتوفرة</th><th>الوحدة</th><th>آخر تكلفة</th><th>الحالة</th></tr></thead><tbody>` +
+        invItems.map(it => `<tr><td><b>${esc(it.name)}</b></td><td>${it.qty}</td><td>${esc(it.unit)}</td><td>${money(it.cost)}</td><td><span class="badge ${it.qty<=3?'b-bad':'b-ok'}">${it.qty<=3?'منخفض':'متوفر'}</span>${it.attachmentUrl?` <a href="${esc(it.attachmentUrl)}" target="_blank" rel="noopener" style="font-size:.72rem;margin-right:4px">📎 PDF</a>`:""}</td></tr>`).join("") + `</tbody></table>`
+      : `<p style="color:var(--muted);font-size:.82rem">لا توجد مواد مسجلة بعد.</p>`;
+
+    // Chart of accounts: never delete codes referenced by ledger entries.
+    const usedAccountCodes = new Set(state.journal.flatMap(j => [String(j.debit), String(j.credit)]));
+    document.getElementById("accountsListBox").innerHTML = state.accounts.slice().sort((a,b) => a.code.localeCompare(b.code)).map(a => {
+      const amount = bal[a.code] ? (a.type === "asset" || a.type === "expense" ? bal[a.code].dr - bal[a.code].cr : bal[a.code].cr - bal[a.code].dr) : 0;
+      const locked = !!a.system || usedAccountCodes.has(String(a.code));
+      const status = a.active === false ? '<span class="badge b-warn">موقوف</span>' : '<span class="badge b-ok">نشط</span>';
+      const action = a.system ? '<span class="badge b-warn">حساب أساسي</span>' : `<button type="button" class="btn ${a.active === false ? 'ok' : 'ghost'}" style="padding:4px 8px;font-size:.7rem" data-account-toggle="${esc(a.code)}" ${locked && a.active !== false ? 'disabled title="حساب مرتبط بقيود؛ لا يمكن إيقافه"' : ''}>${a.active === false ? 'إعادة تفعيل' : 'إيقاف'}</button>`;
+      return `<tr><td>${esc(a.code)}</td><td><b>${esc(a.name)}</b></td><td>${esc(ACCOUNT_TYPE_LABELS[a.type] || a.type)}</td><td>${money(amount)}</td><td>${status}</td><td>${action}</td></tr>`;
+    }).join("");
+    document.getElementById("accountsListBox").innerHTML = `<table><thead><tr><th>الرمز</th><th>اسم الحساب</th><th>الطبيعة</th><th>الرصيد</th><th>الحالة</th><th>إدارة</th></tr></thead><tbody>${document.getElementById("accountsListBox").innerHTML}</tbody></table>`;
+
+    // Audit Log
+    document.getElementById("auditLogBox").innerHTML = state.audit.length
+      ? `<table><thead><tr><th>الوقت</th><th>المسؤول</th><th>العملية</th><th>المرجع</th><th>التفاصيل</th></tr></thead><tbody>` +
+        state.audit.slice(0, 60).map(a => `<tr><td>${esc(new Date(a.at).toLocaleString("ar-YE"))}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.refId)}</td><td>${esc(a.detail)}</td></tr>`).join("") + `</tbody></table>`
+      : `<p style="color:var(--muted);font-size:.82rem">سجل التدقيق فارغ حالياً.</p>`;
+  }
+
+  // Tabs
+  document.getElementById("erpTabs").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-tab]");
+    if (!t) return;
+    const key = t.dataset.tab;
+    document.querySelectorAll(".erp-tab").forEach(x => x.classList.toggle("active", x === t));
+    document.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("hide", p.dataset.pane !== key));
+  });
+
+  // Theme & Backup
+  document.getElementById("erpThemeBtn").addEventListener("click", () => window.EmpUiPrefs && window.EmpUiPrefs.toggleTheme());
+
+  // Manual Journal Entry, including backdated opening balances.
+  const jeDateInput = document.getElementById("jeDate");
+  if (jeDateInput && !jeDateInput.value) {
+    const todayLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+    jeDateInput.value = todayLocal.toISOString().slice(0, 10);
+  }
+  document.getElementById("jeForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const st = document.getElementById("jeStatus");
+    try {
+      const dateValue = document.getElementById("jeDate").value;
+      if (!dateValue) throw new Error("اختر تاريخ القيد.");
+      const entryAt = new Date(dateValue + "T12:00:00").toISOString();
+      atomicStateChange(() => postJournal(
+        document.getElementById("jeMemo").value.trim(),
+        document.getElementById("jeRef").value.trim(),
+        document.getElementById("jeDebitAcct").value,
+        document.getElementById("jeCreditAcct").value,
+        document.getElementById("jeAmount").value,
+        null,
+        entryAt
+      ));
+      e.target.reset();
+      st.style.color = "var(--ok)";
+      st.textContent = "✅ تم ترحيل القيد المزدوج وتحديث ميزان المراجعة وسجل التدقيق.";
+      renderAll();
+    } catch (err) {
+      st.style.color = "var(--bad)";
+      st.textContent = "خطأ: " + err.message;
+    }
+  });
+
+  // Reversal entry handler
+  document.getElementById("journalListBox").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-rev]");
+    if (!b) return;
+    const orig = state.journal.find(x => x.id === b.dataset.rev);
+    if (!orig || orig.status !== "posted" || state.journal.some(x => x.reversalOf === orig.id)) return;
+    if (!confirm(`إنشاء قيد عكسي موثق لإلغاء أثر القيد ${orig.id} بمبلغ ${money(orig.amount)}؟`)) return;
+    try {
+      atomicStateChange(() => {
+        postJournal("قيد عكسي للقيد " + orig.id, orig.ref, orig.credit, orig.debit, orig.amount, orig.id);
+        orig.status = "reversed";
+        saveState();
+      });
+      renderAll();
+    } catch(err) { alert("تعذّر إنشاء القيد العكسي: " + err.message); }
+  });
+
+  // Dynamic line items UI (auto-syncs to Inventory on purchase_bill!)
+  const docItemsList = document.getElementById("docItemsList");
+  const docItemsWrap = document.getElementById("docItemsWrap");
+  const docItemsTotalHint = document.getElementById("docItemsTotalHint");
+  const docTypeSel = document.getElementById("docType");
+
+  function syncItemsVisibility(){
+    const t = docTypeSel.value;
+    docItemsWrap.style.display = (t === "purchase_bill" || t === "sales_invoice" || t === "quotation") ? "block" : "none";
+    document.getElementById("docSalesAccountWrap").classList.toggle("hide", t !== "sales_invoice");
+    document.getElementById("docPurchaseAccountWrap").classList.toggle("hide", t !== "purchase_bill");
+    document.getElementById("docReceiptAccountWrap").classList.toggle("hide", t !== "receipt");
+    document.getElementById("docPaymentAccountsWrap").classList.toggle("hide", t !== "payment");
+    updateAllStockHints();
+  }
+  docTypeSel.addEventListener("change", syncItemsVisibility);
+  syncItemsVisibility();
+
+  function recalcItemsTotal(){
+    let sum = 0;
+    docItemsList.querySelectorAll(".doc-item-row").forEach(row => {
+      const q = Number(row.querySelector(".di-qty").value || 0);
+      const p = Number(row.querySelector(".di-price").value || 0);
+      sum += q * p;
+    });
+    if (sum > 0) {
+      document.getElementById("docAmount").value = sum.toFixed(2);
+      docItemsTotalHint.textContent = "مجموع البنود المحسوب تلقائياً: " + money(sum);
+    } else {
+      docItemsTotalHint.textContent = "";
+    }
+  }
+
+  function updateRowStockHint(row){
+    const hint = row.querySelector(".di-stock-hint");
+    if (!hint) return;
+    const name = (row.querySelector(".di-name").value || "").trim();
+    const qty = Number(row.querySelector(".di-qty").value || 0);
+    const t = docTypeSel.value;
+    if (!name) { hint.textContent = ""; return; }
+    const kind = row.querySelector(".di-kind")?.value || "stock";
+    if (kind === "service") { hint.style.color = "var(--muted)"; hint.textContent = "خدمة — لا تخصم من المخزون ولا تحسب ضمن تكلفة المواد."; return; }
+    const inv = state.inventory[name];
+    if (!inv) {
+      hint.style.color = "var(--muted)";
+      hint.textContent = t === "purchase_bill"
+        ? "ℹ️ مادة جديدة — ستُضاف تلقائياً إلى المخزون عند اعتماد الفاتورة."
+        : "ℹ️ غير مسجلة في المخزون حالياً.";
+      return;
+    }
+    const unitEl = row.querySelector(".di-unit");
+    if (unitEl && !unitEl.dataset.touched && inv.unit) unitEl.value = inv.unit;
+    const priceEl = row.querySelector(".di-price");
+    if (priceEl && !priceEl.value && Number(inv.cost) > 0 && t === "purchase_bill") priceEl.value = inv.cost;
+    if (t === "purchase_bill") {
+      hint.style.color = "var(--ok)";
+      hint.textContent = `📦 الرصيد الحالي: ${inv.qty} ${inv.unit} → بعد الشراء: ${inv.qty + qty} ${inv.unit}`;
+    } else if (inv.qty < qty && qty > 0) {
+      hint.style.color = "var(--bad)";
+      hint.textContent = `⚠️ المتوفر بالمخزون: ${inv.qty} ${inv.unit} فقط (أقل من الكمية المطلوبة ${qty})`;
+    } else if (inv.qty <= 3) {
+      hint.style.color = "var(--warn)";
+      hint.textContent = `⚠️ المتوفر بالمخزون: ${inv.qty} ${inv.unit} (مخزون منخفض)`;
+    } else {
+      hint.style.color = "var(--ok)";
+      hint.textContent = `✓ المتوفر بالمخزون: ${inv.qty} ${inv.unit}`;
+    }
+  }
+  function updateAllStockHints(){
+    docItemsList.querySelectorAll(".doc-item-row").forEach(updateRowStockHint);
+  }
+
+  function addDocItemRow(){
+    const wrap = document.createElement("div");
+    wrap.className = "doc-item-row";
+    wrap.style.cssText = "margin-bottom:8px;padding-bottom:6px;border-bottom:1px dotted var(--line)";
+    wrap.innerHTML = `
+      <div style="display:grid;grid-template-columns:minmax(110px,2fr) 72px 82px 82px 95px auto;gap:5px;align-items:center">
+        <input class="di-name" list="erpInventoryDatalist" placeholder="اسم المادة / البند">
+        <input class="di-unit" value="لوح" placeholder="الوحدة">
+        <input class="di-qty" type="number" step="0.01" min="0" placeholder="الكمية">
+        <input class="di-price" type="number" step="0.01" min="0" placeholder="السعر">
+        <select class="di-kind" aria-label="نوع البند"><option value="stock">مخزني</option><option value="service">خدمة</option></select>
+        <button type="button" class="btn bad di-del" style="padding:6px 8px;font-size:.72rem">×</button>
+      </div>
+      <div class="di-stock-hint" style="font-size:.73rem;font-weight:700;margin-top:3px;min-height:14px"></div>
+    `;
+    const unitInp = wrap.querySelector(".di-unit");
+    unitInp.addEventListener("input", () => { unitInp.dataset.touched = "1"; });
+    wrap.querySelectorAll("input,select").forEach(inp => inp.addEventListener("input", () => {
+      recalcItemsTotal();
+      updateRowStockHint(wrap);
+    }));
+    wrap.querySelector(".di-kind")?.addEventListener("change", () => updateRowStockHint(wrap));
+    wrap.querySelector(".di-del").addEventListener("click", () => { wrap.remove(); recalcItemsTotal(); });
+    docItemsList.appendChild(wrap);
+  }
+  document.getElementById("addDocItemBtn").addEventListener("click", addDocItemRow);
+  addDocItemRow();
+
+  async function uploadErpPdf(file, prefix){
+    // Financial files must never be uploaded to the public design-files bucket.
+    // This placeholder stays disabled until a private ERP bucket and server-side policies exist.
+    if (file) throw new Error("رفع المرفقات المالية متوقف مؤقتاً. يلزم إعداد bucket خاص باسم erp-documents مع سياسات RLS/Storage قبل تفعيله.");
+    return "";
+  }
+
+  function openBrandedPrintWindow(title, metaLines, tableHeadHtml, tableBodyHtml, totalLabel, totalVal, extraHtml = ""){
+    const logoUrl = new URL("./logo-horizontal.png", window.location.href).href;
+    const nowStr = new Date().toLocaleString("ar-YE");
+    const win = window.open("", "_blank");
+    if (!win) { alert("يرجى السماح بالنوافذ المنبثقة لطباعة/حفظ ملف PDF."); return; }
+    win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title>
+    <style>
+      @page{size:A4;margin:14mm}
+      *{box-sizing:border-box}
+      body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#172b36;margin:0;background:#fff}
+      .sheet{max-width:790px;margin:0 auto;padding:12px}
+      .hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #b48a3e;padding-bottom:12px;margin-bottom:16px}
+      .hdr img{height:58px;width:auto;object-fit:contain}
+      .hdr-title{text-align:left}
+      .hdr-title h1{margin:0;font-size:20px;color:#172b36}
+      .hdr-title p{margin:3px 0 0;font-size:12px;color:#5c6b73}
+      .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f7f4ee;border:1px solid #dfd7c7;border-radius:10px;padding:10px 14px;font-size:12.5px;margin-bottom:16px}
+      table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:14px}
+      th{background:#172b36;color:#fff;padding:9px 8px;text-align:right}
+      td{border-bottom:1px solid #e1dacb;padding:8px;text-align:right}
+      tbody tr:nth-child(even){background:#faf8f4}
+      .tot-box{display:flex;justify-content:flex-end;margin:12px 0 18px}
+      .tot-inner{min-width:240px;background:#172b36;color:#fff;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+      .sigs{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:34px;text-align:center;font-size:12px;color:#4a5860}
+      .sig-line{border-top:1px dashed #9aa5ab;margin-top:38px;padding-top:6px}
+      .ftr{margin-top:26px;padding-top:10px;border-top:1px solid #d9d1c3;display:flex;justify-content:space-between;font-size:10.5px;color:#6c787f}
+      .no-print{margin-bottom:12px;text-align:center}
+      .no-print button{background:#172b36;color:#fff;border:none;padding:9px 20px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px}
+      @media print{.no-print{display:none!important}}
+    </style></head><body>
+    <div class="sheet">
+      <div class="no-print"><button onclick="window.print()">🖨️ طباعة / حفظ كملف PDF</button></div>
+      <div class="hdr">
+        <img src="${logoUrl}" alt="الإمبراطور لصناعة الإعلان والديكور">
+        <div class="hdr-title">
+          <h1>${esc(title)}</h1>
+          <p>الإمبراطور لصناعة الإعلان والديكور</p>
+        </div>
+      </div>
+      <div class="meta">${metaLines.map(l => `<div>${l}</div>`).join("")}</div>
+      <table><thead><tr>${tableHeadHtml}</tr></thead><tbody>${tableBodyHtml}</tbody></table>
+      <div class="tot-box"><div class="tot-inner"><span>${esc(totalLabel)}</span><span>${esc(totalVal)}</span></div></div>
+      ${extraHtml}
+      <div style="margin:14px 0 6px;padding:9px 12px;border:1.5px solid #d7b46a;background:#fff8eb;border-radius:8px;font-size:10.5px;line-height:1.65;color:#5c3d00"><strong>إقرار اعتماد التصميم وإخلاء المسؤولية:</strong> بتوقيعي الإلكتروني أو موافقتي على ملف التصميم النهائي (PDF)، أقرّ بمراجعة جميع التفاصيل والمقاسات والنصوص والألوان والأخطاء الإملائية والموافقة عليها نهائياً. وبمجرد البدء في القص أو الطباعة أو التنفيذ، أتحمل كامل المسؤولية عن أي خطأ لم أُبلّغ عنه قبل التوقيع أو أي رغبة لاحقة في التعديل أو الإلغاء، ولا يحق لي استرداد قيمة الخامات أو الأعمال المنفذة أو مطالبة «الإمبراطور لصناعة الإعلان والديكور» بتكاليف إعادة التنفيذ.</div>
+      <div class="sigs">
+        <div><div>توقيع الإدارة / المحاسب</div><div class="sig-line">الاسم والتوقيع</div></div>
+        <div><div>توقيع العميل / المورد / المستلم</div><div class="sig-line">الاسم والتوقيع</div></div>
+      </div>
+      <div class="ftr">
+        <span>وثيقة رسمية صادرة من نظام الإمبراطور ERP</span>
+        <span>تاريخ الطباعة: ${esc(nowStr)}</span>
+      </div>
+    </div>
+</body></html>`);
+    win.document.close();
+  }
+
+  function exportDocPdf(doc){
+    const labels = { quotation:"عرض سعر", sales_invoice:"فاتورة مبيعات", receipt:"سند قبض", purchase_bill:"فاتورة مشتريات / توريد", payment:"سند صرف" };
+    const title = labels[doc.type] || doc.type;
+    const meta = [
+      `<b>رقم المستند:</b> ${esc(doc.id)}`,
+      `<b>التاريخ:</b> ${esc(new Date(doc.at).toLocaleDateString("ar-YE"))}`,
+      `<b>العميل / المورد:</b> ${esc(doc.party)}`,
+      `<b>المرجع:</b> ${esc(doc.ref || "-")}`
+    ];
+    let head = "", body = "";
+    if (Array.isArray(doc.items) && doc.items.length) {
+      head = "<th>#</th><th>المادة / البند</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th>";
+      body = doc.items.map((it, idx) => `<tr><td>${idx+1}</td><td>${esc(it.name)}</td><td>${esc(it.unit)}</td><td>${it.qty}</td><td>${money(it.price)}</td><td><b>${money(it.qty * it.price)}</b></td></tr>`).join("");
+    } else {
+      head = "<th>البند / البيان</th><th>المرجع</th><th>المبلغ</th>";
+      body = `<tr><td>${esc(doc.notes || title)}</td><td>${esc(doc.ref || doc.id)}</td><td><b>${money(doc.amount)}</b></td></tr>`;
+    }
+    const extra = doc.notes ? `<div style="font-size:12px;color:#394850;background:#faf8f4;border:1px solid #e1dacb;border-radius:8px;padding:8px 12px"><b>ملاحظات:</b> ${esc(doc.notes)}</div>` : "";
+    openBrandedPrintWindow(title, meta, head, body, "الإجمالي النهائي", money(doc.amount), extra);
+    addAudit("EXPORT_PDF", doc.id, "تصدير PDF أنيق للمستند " + title);
+  }
+
+  function exportPartyStatementPdf(partyName){
+    const labels = { quotation:"عرض سعر", sales_invoice:"فاتورة مبيعات", receipt:"سند قبض", purchase_bill:"فاتورة شراء", payment:"سند صرف" };
+    const rows = state.docs.filter(d => d.party.trim() === partyName.trim() && d.type !== "quotation" && !(d.type === "payment" && d.paymentDebitAccount && d.paymentDebitAccount !== "2010")).slice().reverse();
+    let balance = 0;
+    const body = rows.map(d => {
+      if (d.type === "sales_invoice") {
+        if (!d.salesDebitAccount || d.salesDebitAccount === "1200") balance += Number(d.amount);
+      } else if (d.type === "payment") {
+        if (!d.paymentDebitAccount || d.paymentDebitAccount === "2010") balance += Number(d.amount);
+      } else if (d.type === "purchase_bill") {
+        if (!d.purchaseCreditAccount || d.purchaseCreditAccount === "2010") balance -= Number(d.amount);
+      } else if (d.type === "receipt") {
+        balance -= Number(d.amount);
+      }
+      return `<tr><td>${esc(new Date(d.at).toLocaleDateString("ar-YE"))}</td><td>${esc(d.id)}</td><td>${esc(labels[d.type]||d.type)}</td><td>${esc(d.notes||d.ref||"")}</td><td>${(d.type==="sales_invoice"||d.type==="payment")?money(d.amount):"-"}</td><td>${(d.type==="receipt"||d.type==="purchase_bill")?money(d.amount):"-"}</td><td><b>${money(balance)}</b></td></tr>`;
+    }).join("");
+    const meta = [
+      `<b>العميل / المورد:</b> ${esc(partyName)}`,
+      `<b>عدد الحركات:</b> ${rows.length}`,
+      `<b>تاريخ الكشف:</b> ${esc(new Date().toLocaleDateString("ar-YE"))}`,
+      `<b>النظام:</b> الإمبراطور ERP`
+    ];
+    openBrandedPrintWindow(
+      "كشف حساب تفصيلي",
+      meta,
+      "<th>التاريخ</th><th>المرجع</th><th>النوع</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th>",
+      body || "<tr><td colspan='7'>لا توجد حركات مسجلة</td></tr>",
+      "الرصيد الختامي",
+      money(balance)
+    );
+    addAudit("EXPORT_STATEMENT_PDF", partyName, "تصدير كشف حساب PDF");
+  }
+
+  function validateSalesStock(items){
+    const needed = new Map();
+    (Array.isArray(items) ? items : []).forEach(it => {
+      if (!it.name || !(Number(it.qty) > 0)) return;
+      if ((it.kind || "stock") === "service") return;
+      const name = String(it.name).trim();
+      needed.set(name, (needed.get(name) || 0) + Number(it.qty));
+    });
+    for (const [name, qty] of needed) {
+      const inv = state.inventory[name];
+      if (!inv) throw new Error(`المادة «${name}» غير مسجلة في المخزون. سجّل رصيدها أولاً أو غيّر نوع البند إلى «خدمة».`);
+      const available = Number(inv.qty), unitCost = Number(inv.cost);
+      if (!Number.isFinite(available) || available < 0) throw new Error(`رصيد المادة «${name}» غير صالح. صحّح بيانات المخزون قبل البيع.`);
+      if (available < qty) throw new Error(`رصيد «${name}» غير كافٍ. المتوفر ${inv.qty} والمطلوب ${qty}. لن يتم اعتماد الفاتورة.`);
+      if (!Number.isFinite(unitCost) || !(unitCost > 0)) throw new Error(`لا توجد تكلفة وحدة صحيحة للمادة «${name}». حدّث تكلفة المخزون قبل البيع حتى تُحسب تكلفة المبيعات بدقة.`);
+    }
+    return true;
+  }
+
+  function postSalesRevenue(doc){
+    const debitCode = doc.salesDebitAccount || "1200";
+    const lines = Array.isArray(doc.items) ? doc.items : [];
+    if (!lines.length) {
+      postJournal(`إيراد مبيعات - ${doc.party}`, doc.id, debitCode, "4010", Number(doc.amount));
+      return;
+    }
+    let goodsRevenue = 0, serviceRevenue = 0;
+    lines.forEach(it => {
+      const lineTotal = Number(it.qty) * Number(it.price);
+      if (!Number.isFinite(lineTotal) || lineTotal <= 0) return;
+      if ((it.kind || "stock") === "service") serviceRevenue += lineTotal;
+      else goodsRevenue += lineTotal;
+    });
+    if (goodsRevenue > 0) postJournal(`إيراد مواد ومنتجات - ${doc.party}`, doc.id, debitCode, "4010", goodsRevenue);
+    if (serviceRevenue > 0) postJournal(`إيراد خدمات وتصميم - ${doc.party}`, doc.id, debitCode, "4020", serviceRevenue);
+  }
+
+  function deductInventoryForInvoice(doc){
+    let invOut = 0, cogs = 0;
+    let lowWarn = [];
+    if (!Array.isArray(doc.items)) return { invOut, lowWarn, cogs };
+    doc.items.forEach(it => {
+      if (!it.name || !it.qty || (it.kind || "stock") === "service") return;
+      const inv = state.inventory[it.name];
+      const qty = Number(it.qty);
+      const unitCost = Number(inv.cost);
+      it.costAtSale = unitCost;
+      cogs += qty * unitCost;
+      inv.qty -= qty;
+      invOut++;
+      addAudit("INVENTORY_AUTO_OUT", it.name, `-${qty} ${it.unit || ""} من فاتورة مبيعات ${doc.id} • تكلفة ${money(qty*unitCost)}`);
+      if (inv.qty <= 3) lowWarn.push(`${it.name} (${inv.qty} ${inv.unit})`);
+    });
+    return { invOut, lowWarn, cogs };
+  }
+
+  function addPurchaseItemsToInventory(items, docId, attachmentUrl = ""){
+    let added = 0;
+    (Array.isArray(items) ? items : []).forEach(it => {
+      if (!it.name || !(Number(it.qty) > 0)) return;
+      if ((it.kind || "stock") !== "stock") throw new Error("فاتورة المشتريات تقبل المواد المخزنية فقط؛ سجّل الخدمات ضمن المصروفات التشغيلية.");
+      const qty = Number(it.qty), unitCost = Number(it.price);
+      if (!Number.isFinite(qty) || !(qty > 0)) throw new Error(`كمية الشراء للمادة «${it.name}» غير صحيحة.`);
+      if (!Number.isFinite(unitCost) || !(unitCost > 0)) throw new Error(`أدخل تكلفة شراء صحيحة للمادة «${it.name}».`);
+      const old = state.inventory[it.name] || { name: it.name, unit: it.unit || "وحدة", qty: 0, cost: 0, attachmentUrl: "" };
+      const oldQty = Number(old.qty ?? 0), oldCost = Number(old.cost ?? 0);
+      if (!Number.isFinite(oldQty) || oldQty < 0) throw new Error(`رصيد المادة «${it.name}» غير صحيح؛ صححه قبل تسجيل شراء جديد.`);
+      if (oldQty > 0 && (!Number.isFinite(oldCost) || !(oldCost > 0))) throw new Error(`للمادة «${it.name}» رصيد سابق بلا تكلفة معتمدة. أدخل تكلفة الرصيد الافتتاحي قبل تسجيل شراء جديد حتى لا يختل المتوسط المرجح.`);
+      const newQty = oldQty + qty;
+      const weightedCost = newQty > 0 ? ((oldQty * oldCost) + (qty * unitCost)) / newQty : unitCost;
+      state.inventory[it.name] = { ...old, name: it.name, unit: it.unit || old.unit || "وحدة", qty: newQty, cost: weightedCost, attachmentUrl: attachmentUrl || old.attachmentUrl || "" };
+      added++;
+      addAudit("INVENTORY_AUTO_IN", it.name, `+${qty} ${it.unit || ""} من فاتورة مورد ${docId} • متوسط تكلفة ${money(weightedCost)}`);
+    });
+    return added;
+  }
+
+  document.getElementById("docsListBox").addEventListener("click", (e) => {
+    const convBtn = e.target.closest("[data-convert-qt]");
+    if (convBtn) {
+      const qt = state.docs.find(x => x.id === convBtn.dataset.convertQt);
+      if (!qt || qt.convertedTo) return;
+      try { validateSalesStock(qt.items || []); } catch(err) { alert(err.message); return; }
+      if (!confirm(`تحويل عرض السعر ${qt.id} (${qt.party} — ${money(qt.amount)}) إلى فاتورة مبيعات رسمية مع قيد الإيراد وتكلفة المواد وخصم المخزون؟`)) return;
+      let invDoc, invOut = 0, lowWarn = [], cogs = 0;
+      try {
+        atomicStateChange(() => {
+          invDoc = {
+            id: nextSeq("INV"),
+            at: new Date().toISOString(),
+            type: "sales_invoice",
+            party: qt.party,
+            amount: Number(qt.amount),
+            ref: qt.id,
+            notes: (qt.notes ? qt.notes + " — " : "") + "محوّل من عرض السعر " + qt.id,
+            items: Array.isArray(qt.items) ? qt.items.map(it => Object.assign({}, it)) : [],
+            attachmentUrl: qt.attachmentUrl || "",
+            salesDebitAccount: qt.salesDebitAccount || "1200",
+            actor: adminUser?.email || "admin"
+          };
+          const res = deductInventoryForInvoice(invDoc);
+          invOut = res.invOut; lowWarn = res.lowWarn; cogs = res.cogs;
+          qt.convertedTo = invDoc.id;
+          state.docs.unshift(invDoc);
+          postSalesRevenue(invDoc);
+          if (cogs > 0) postJournal(`تكلفة مواد مباعة - ${invDoc.party}`, invDoc.id, "5010", "1300", cogs);
+          saveState();
+          addAudit("CONVERT_QT_TO_INV", invDoc.id, `تحويل ${qt.id} إلى فاتورة مبيعات ${invDoc.id}${invOut ? ` • خُصمت ${invOut} مواد` : ""}`);
+        });
+      } catch(err) { alert("تعذّر تحويل عرض السعر: " + err.message); return; }
+      const st = document.getElementById("docStatus");
+      if (st) {
+        st.style.color = lowWarn.length ? "var(--warn)" : "var(--ok)";
+        st.textContent = `✅ تم تحويل ${qt.id} إلى فاتورة مبيعات ${invDoc.id} وتوليد القيد${invOut ? ` وخصم ${invOut} مواد من المخزون` : ""}${lowWarn.length ? ` • تنبيه مخزون منخفض: ${lowWarn.join("، ")}` : ""}.`;
+      }
+      renderAll();
+      return;
+    }
+    const b = e.target.closest("[data-doc-pdf]");
+    if (!b) return;
+    const doc = state.docs.find(x => x.id === b.dataset.docPdf);
+    if (doc) exportDocPdf(doc);
+  });
+  document.getElementById("partyBalancesBox").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-stmt-pdf]");
+    if (!b) return;
+    exportPartyStatementPdf(b.dataset.stmtPdf);
+  });
+
+  // Documents -> Auto Double-Entry + Auto Inventory for purchase_bill + PDF upload
+  document.getElementById("docForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const st = document.getElementById("docStatus");
+    const type = document.getElementById("docType").value;
+    const party = document.getElementById("docParty").value.trim();
+    const ref = document.getElementById("docRef").value.trim();
+    const notes = document.getElementById("docNotes").value.trim();
+
+    const items = [];
+    docItemsList.querySelectorAll(".doc-item-row").forEach(row => {
+      const name = row.querySelector(".di-name").value.trim();
+      const unit = row.querySelector(".di-unit").value.trim() || "وحدة";
+      const qty = Number(row.querySelector(".di-qty").value || 0);
+      const price = Number(row.querySelector(".di-price").value || 0);
+      const kind = row.querySelector(".di-kind")?.value || "stock";
+      if (name && qty > 0) items.push({ name, unit, qty, price, kind });
+    });
+
+    const amount = Number(document.getElementById("docAmount").value);
+    if (!Number.isFinite(amount) || amount <= 0) { st.style.color = "var(--bad)"; st.textContent = "أدخل مبلغاً صحيحاً."; return; }
+    if ((type === "purchase_bill" || type === "sales_invoice" || type === "quotation") && items.length) {
+      const linesTotal = items.reduce((sum, it) => sum + (Number(it.qty) * Number(it.price)), 0);
+      if (Math.abs(linesTotal - amount) > 0.01) { st.style.color = "var(--bad)"; st.textContent = `إجمالي البنود (${money(linesTotal)}) لا يساوي مبلغ المستند (${money(amount)}). راجع الكميات والأسعار.`; return; }
+    }
+    if (type === "purchase_bill") {
+      if (!items.length) { st.style.color = "var(--bad)"; st.textContent = "أضف مادة واحدة على الأقل في فاتورة المشتريات حتى يرتبط المبلغ بالمخزون."; return; }
+      if (items.some(it => (it.kind || "stock") !== "stock" || !(it.price > 0))) { st.style.color = "var(--bad)"; st.textContent = "فاتورة المشتريات تقبل المواد المخزنية فقط، ويلزم إدخال تكلفة وحدة موجبة لكل مادة."; return; }
+      const invalidMaterial = items.find(it => {
+        const inv = state.inventory[it.name];
+        const q = Number(inv ? (inv.qty ?? 0) : 0), c = Number(inv ? (inv.cost ?? 0) : 0);
+        return !Number.isFinite(q) || q < 0 || (q > 0 && (!Number.isFinite(c) || c <= 0));
+      });
+      if (invalidMaterial) { st.style.color = "var(--bad)"; st.textContent = `بيانات الرصيد السابق للمادة «${invalidMaterial.name}» غير مكتملة أو تكلفته غير معتمدة. صحح رصيدها الافتتاحي قبل الشراء حتى لا يختل المتوسط المرجح.`; return; }
+    }
+    if (type === "sales_invoice") {
+      try { validateSalesStock(items); } catch(err) { st.style.color = "var(--bad)"; st.textContent = err.message; return; }
+    }
+
+    const pdfFile = document.getElementById("docPdfFile").files[0];
+    if (pdfFile) { st.style.color = "var(--bad)"; st.textContent = "رفع المرفقات المالية متوقف مؤقتاً لحماية الخصوصية. أزل الملف ثم اعتمد المستند، وبعد إعداد التخزين الخاص سيُتاح الرفع."; return; }
+    st.style.color = "var(--muted)";
+    st.textContent = "جارٍ اعتماد المستند...";
+    const attachmentUrl = "";
+
+    const docPrefix = { quotation:"QT", sales_invoice:"INV", purchase_bill:"PUR", receipt:"RCP", payment:"PAY" }[type] || "DOC";
+    const salesDebitAccount = type === "sales_invoice" ? document.getElementById("salesDebitAccount").value : "";
+    const purchaseCreditAccount = type === "purchase_bill" ? document.getElementById("purchaseCreditAccount").value : "";
+    const cashAccountCode = type === "receipt" ? document.getElementById("receiptCashAccount").value : (type === "payment" ? document.getElementById("paymentCashAccount").value : "");
+    const paymentDebitAccount = type === "payment" ? document.getElementById("paymentDebitAccount").value : "";
+    let doc, invAdded = 0, invOutMsg = "", lowWarn = [];
+    try {
+      atomicStateChange(() => {
+        doc = { id: nextSeq(docPrefix), at: new Date().toISOString(), type, party, amount, ref, notes, items, attachmentUrl, salesDebitAccount, purchaseCreditAccount, cashAccountCode, paymentDebitAccount, actor: adminUser?.email || "admin" };
+        state.docs.unshift(doc);
+        if (type === "sales_invoice") {
+          postSalesRevenue(doc);
+          const res = deductInventoryForInvoice(doc);
+          if (res.cogs > 0) postJournal(`تكلفة مواد مباعة - ${party}`, doc.id, "5010", "1300", res.cogs);
+          if (res.invOut) invOutMsg = ` وخُصمت ${res.invOut} مواد من المخزون ورُحّلت تكلفتها (${money(res.cogs)})`;
+          lowWarn = res.lowWarn;
+        } else if (type === "receipt") {
+          postJournal(`سند قبض - ${party}`, doc.id, cashAccountCode || "1010", "1200", amount);
+        } else if (type === "purchase_bill") {
+          invAdded = addPurchaseItemsToInventory(items, doc.id, attachmentUrl);
+          postJournal(`فاتورة شراء/توريد - ${party}`, doc.id, "1300", purchaseCreditAccount || "2010", amount);
+        } else if (type === "payment") {
+          postJournal(`سند صرف - ${party}`, doc.id, paymentDebitAccount || "2010", cashAccountCode || "1010", amount);
+        }
+        saveState();
+        addAudit(type === "quotation" ? "ISSUE_QUOTATION" : "ISSUE_DOC", doc.id, `${type} - ${party} (${money(amount)})${invAdded?` • أُدرجت ${invAdded} مواد بالمخزون`:""}${invOutMsg}`);
+      });
+    } catch(err) {
+      st.style.color = "var(--bad)";
+      st.textContent = "لم يتم اعتماد المستند: " + err.message;
+      return;
+    }
+    st.style.color = lowWarn.length ? "var(--warn)" : "var(--ok)";
+    st.textContent = type === "quotation"
+      ? `✅ تم حفظ عرض السعر ${doc.id} (لا يؤثر على الحسابات أو المخزون حتى تضغطي «تحويل لفاتورة»)${attachmentUrl?" وإرفاق ملف PDF":""}.`
+      : `✅ تم اعتماد ${doc.id} وتوليد القيد التلقائي${invAdded?` وإدراج ${invAdded} مواد مباشرةً في المخزون`:""}${invOutMsg}${attachmentUrl?" وإرفاق ملف PDF":""}${lowWarn.length?` • تنبيه مخزون منخفض: ${lowWarn.join("، ")}`:""}.`;
+    e.target.reset();
+    docItemsList.innerHTML = "";
+    addDocItemRow();
+    syncItemsVisibility();
+    recalcItemsTotal();
+    renderAll();
+  });
+
+  // Inventory movements create matching double-entry postings and never create negative stock.
+  const invDirSel = document.getElementById("invDir");
+  const invCounter = document.getElementById("invCounterAccount");
+  function syncInventoryCounter(){
+    const incoming = invDirSel.value === "in";
+    document.getElementById("invCounterLabel").textContent = incoming ? "مقابل الإدخال (دائن)" : "سبب الإخراج (مدين)";
+    document.getElementById("invCostLabel").textContent = incoming ? "تكلفة الوحدة عند الإدخال" : "التكلفة المحسوبة من المتوسط";
+    invCounter.innerHTML = (incoming ? ["3010","1010","1020","2010"] : ["5010","5020"]).map(code => {
+      const a = state.accounts.find(x => x.code === code);
+      return a ? `<option value="${code}">${esc(a.name)}</option>` : "";
+    }).join("");
+    document.getElementById("invCost").readOnly = !incoming;
+    if (!incoming) refreshInventoryCostHint();
+  }
+  function refreshInventoryCostHint(){
+    if (invDirSel.value !== "out") return;
+    const name = document.getElementById("invName").value.trim();
+    const inv = state.inventory[name];
+    document.getElementById("invCost").value = inv ? Number(inv.cost || 0).toFixed(2) : "0";
+  }
+  invDirSel.addEventListener("change", syncInventoryCounter);
+  document.getElementById("invName").addEventListener("change", refreshInventoryCostHint);
+  document.getElementById("invName").addEventListener("input", refreshInventoryCostHint);
+  syncInventoryCounter();
+
+  document.getElementById("invForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const st = document.getElementById("invStatus");
+    const name = document.getElementById("invName").value.trim();
+    const unit = document.getElementById("invUnit").value.trim();
+    const dir = invDirSel.value;
+    const qty = Number(document.getElementById("invQty").value);
+    const enteredCost = Number(document.getElementById("invCost").value || 0);
+    const counterCode = invCounter.value;
+    if (!name || !Number.isFinite(qty) || qty <= 0) { st.style.color = "var(--bad)"; st.textContent = "أدخل اسم مادة وكمية صحيحة."; return; }
+    const pdfFile = document.getElementById("invPdfFile").files[0];
+    if (pdfFile) { st.style.color = "var(--bad)"; st.textContent = "رفع مرفقات المخزون متوقف مؤقتاً لحماية الخصوصية. أزل الملف ثم حاول مجدداً."; return; }
+    const existing = state.inventory[name] || { name, unit, qty: 0, cost: 0, attachmentUrl: "" };
+    let journalAmount = 0, unitCost = 0;
+    if (dir === "in") {
+      if (!Number.isFinite(enteredCost) || !(enteredCost > 0)) { st.style.color = "var(--bad)"; st.textContent = "أدخل تكلفة وحدة موجبة وصحيحة عند إدخال المخزون."; return; }
+      const oldQty = Number(existing.qty ?? 0), oldCost = Number(existing.cost ?? 0);
+      if (!Number.isFinite(oldQty) || oldQty < 0) { st.style.color = "var(--bad)"; st.textContent = "رصيد المادة غير صحيح؛ صححه أولاً قبل إدخال كمية جديدة."; return; }
+      if (oldQty > 0 && (!Number.isFinite(oldCost) || !(oldCost > 0))) { st.style.color = "var(--bad)"; st.textContent = "للمادة رصيد سابق دون تكلفة صحيحة. حدّد تكلفة الرصيد الافتتاحي أولاً حتى لا يختل المتوسط المرجح."; return; }
+      unitCost = enteredCost;
+      const nextQty = oldQty + qty;
+      const avgCost = ((oldQty * oldCost) + (qty * enteredCost)) / nextQty;
+      journalAmount = qty * enteredCost;
+      try {
+        atomicStateChange(() => {
+          state.inventory[name] = { ...existing, name, unit, qty: nextQty, cost: avgCost };
+          postJournal(`إدخال مخزون - ${name}`, `INV-MOVE-${Date.now()}`, "1300", counterCode, journalAmount);
+          addAudit("INVENTORY_MOVE", name, `+${qty} ${unit} • تكلفة الوحدة ${money(unitCost)} • القيد ${money(journalAmount)}`);
+        });
+      } catch(err) { st.style.color = "var(--bad)"; st.textContent = "لم تُسجل الحركة: " + err.message; return; }
+    } else {
+      const available = Number(existing.qty);
+      if (!Number.isFinite(available) || available < 0) { st.style.color = "var(--bad)"; st.textContent = "رصيد المادة غير صحيح؛ راجعه قبل الصرف."; return; }
+      if (available < qty) { st.style.color = "var(--bad)"; st.textContent = `الكمية غير كافية. المتوفر ${existing.qty || 0} والمطلوب ${qty}. لم تُسجل الحركة.`; return; }
+      unitCost = Number(existing.cost);
+      if (!Number.isFinite(unitCost) || !(unitCost > 0)) { st.style.color = "var(--bad)"; st.textContent = "لا توجد تكلفة متوسط صحيحة لهذه المادة؛ حدّث تكلفة المخزون أولاً."; return; }
+      journalAmount = qty * unitCost;
+      try {
+        atomicStateChange(() => {
+          state.inventory[name] = { ...existing, qty: Number(existing.qty) - qty };
+          postJournal(`صرف مخزون - ${name}`, `INV-MOVE-${Date.now()}`, counterCode, "1300", journalAmount);
+          addAudit("INVENTORY_MOVE", name, `-${qty} ${unit} • تكلفة الوحدة ${money(unitCost)} • القيد ${money(journalAmount)}`);
+        });
+      } catch(err) { st.style.color = "var(--bad)"; st.textContent = "لم تُسجل الحركة: " + err.message; return; }
+    }
+    st.style.color = "var(--ok)";
+    st.textContent = `✅ تم تسجيل حركة المخزون والقيد المحاسبي بقيمة ${money(journalAmount)}.`;
+    e.target.reset();
+    syncInventoryCounter();
+    renderAll();
+  });
+
+  // Permanent Archive search
+  function runArchiveSearch(){
+    const q = document.getElementById("archiveSearchInput").value.trim().toLowerCase();
+    const rows = [];
+    state.docs.forEach(d => rows.push({ kind: "مستند", id: d.id, text: `${d.party} ${d.type} ${d.notes} ${d.ref}`, amt: money(d.amount), at: d.at }));
+    state.journal.forEach(j => rows.push({ kind: "قيد", id: j.id, text: `${j.memo} ${j.ref} ${j.debit}->${j.credit}`, amt: money(j.amount), at: j.at }));
+    state.audit.forEach(a => rows.push({ kind: "تدقيق", id: a.refId, text: `${a.action} ${a.detail}`, amt: "-", at: a.at }));
+    const filtered = q ? rows.filter(r => (r.id + " " + r.text).toLowerCase().includes(q)) : rows.slice(0, 30);
+    document.getElementById("archiveResultsBox").innerHTML = filtered.length
+      ? `<table><thead><tr><th>النوع</th><th>المرجع</th><th>التفاصيل</th><th>المبلغ</th><th>التاريخ</th></tr></thead><tbody>` +
+        filtered.map(r => `<tr><td>${esc(r.kind)}</td><td>${esc(r.id)}</td><td>${esc(r.text)}</td><td>${esc(r.amt)}</td><td>${esc(new Date(r.at).toLocaleDateString("ar-YE"))}</td></tr>`).join("") + `</tbody></table>`
+      : `<p style="color:var(--muted);font-size:.82rem">لا توجد سجلات تطابق البحث.</p>`;
+  }
+  document.getElementById("archiveSearchBtn").addEventListener("click", runArchiveSearch);
+  document.getElementById("archiveSearchInput").addEventListener("input", runArchiveSearch);
+
+  // Central AI Officer (grounded purely in actual ERP records)
+  document.getElementById("aiRunReportBtn").addEventListener("click", () => {
+    const role = document.getElementById("aiRoleSelect").value;
+    const bal = computeBalances();
+    const pbs = computePartyBalances();
+    const cash = ["1010","1020","1100"].reduce((sum, code) => sum + ((bal[code]?.dr || 0) - (bal[code]?.cr || 0)), 0);
+    const recv = bal["1200"].dr - bal["1200"].cr;
+    const pay = bal["2010"].cr - bal["2010"].dr;
+    const rev = accountTypeTotal(bal, "revenue");
+    const lowStock = Object.values(state.inventory).filter(x => x.qty <= 3);
+    let out = "";
+    if (role === "cfo") {
+      out = `تقرير المدير المالي (من بيانات ERP المحلية على هذا الجهاز):\n• السيولة الحالية: ${money(cash)}\n• مستحقات لنا عند العملاء: ${money(recv)}\n• مستحقات علينا للموردين: ${money(pay)}\n• إيرادات المبيعات المسجلة: ${money(rev)}\n• التوصية: ${recv > cash ? "إعطاء الأولوية لتحصيل مديونيات العملاء قبل أي التزامات شراء كبيرة." : "السيولة مغطية حالياً للعمليات الجارية."}`;
+    } else if (role === "accountant") {
+      const totDr = Object.values(bal).reduce((s,b)=>s+b.dr,0);
+      const totCr = Object.values(bal).reduce((s,b)=>s+b.cr,0);
+      out = `تقرير المحاسب:\n• إجمالي المدين: ${money(totDr)}\n• إجمالي الدائن: ${money(totCr)}\n• حالة التوازن: ${Math.abs(totDr-totCr)<0.001?"متوازن بالكامل ✓":"يوجد فرق يتطلب مراجعة!"}\n• عدد القيود المرحلة: ${state.journal.length}`;
+    } else if (role === "inventory") {
+      out = lowStock.length
+        ? `تقرير أمين المخزون:\n• مواد وصلت للحد المنخفض (${lowStock.length}):\n` + lowStock.map(x=>`- ${x.name}: ${x.qty} ${x.unit}`).join("\n") + `\n• التوصية: إعداد طلب شراء بعد موافقة الإدارة.`
+        : `تقرير أمين المخزون:\n• لا توجد نواقص حرجة حالياً (${Object.keys(state.inventory).length} مواد مسجلة).`;
+    } else {
+      const top = pbs.sort((a,b)=>b.receivable-a.receivable).slice(0,5);
+      out = top.length
+        ? `تقرير مدير العملاء (أعلى الذمم المدينة):\n` + top.map(x=>`- ${x.party}: ${money(x.receivable)} (${x.count} مستندات)`).join("\n")
+        : `تقرير مدير العملاء:\n• لا توجد ذمم عملاء مسجلة بعد.`;
+    }
+    document.getElementById("aiReportOutput").textContent = out;
+    addAudit("AI_REPORT", role, "تشغيل تحليل قراءة فقط من بيانات ERP المحلية");
+  });
+
+  // Strict Supabase Admin Auth Gate (with fast non-blocking probe & timeout guard)
+  function showGateError(msg){
+    const sp = document.getElementById("gateSpinner");
+    if (sp) sp.style.display = "none";
+    const gm = document.getElementById("gateMsg");
+    if (gm) { gm.style.color = "#a62b1f"; gm.textContent = msg; }
+    const rb = document.getElementById("gateRetryBtn");
+    if (rb) rb.style.display = "inline-flex";
+  }
+
+  async function boot(){
+    const slowTimer = setTimeout(() => {
+      if (!document.body.classList.contains("erp-verified")) {
+        showGateError("الاتصال بطيء حالياً بالخادم. تحققي من الإنترنت واضغطي «إعادة المحاولة».");
+      }
+    }, 9000);
+    try {
+      if (!cfg.url || !cfg.anonKey) {
+        clearTimeout(slowTimer);
+        showGateError("إعدادات Supabase غير مكتملة.");
+        return;
+      }
+      sb = createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+      const { data } = await sb.auth.getSession();
+      const user = data?.session?.user;
+      if (!user) {
+        clearTimeout(slowTimer);
+        showGateError("يرجى تسجيل الدخول من لوحة الإدارة الرئيسية أولاً.");
+        return;
+      }
+      const { data: prof } = await sb.from("profiles").select("role,display_name").eq("id", user.id).maybeSingle();
+      if (!prof || prof.role !== "admin") {
+        clearTimeout(slowTimer);
+        showGateError("مرفوض: هذا القسم مخصص لحساب المدير (admin) فقط.");
+        return;
+      }
+      adminUser = user;
+      adminToken = data.session.access_token;
+      // Central ERP storage is mandatory: never show the accounting workspace as ready
+      // until the database migration and initial local-to-cloud transfer succeed.
+      try {
+        await initializeCloudState();
+      } catch (syncError) {
+        clearTimeout(slowTimer);
+        showGateError("لم تُفعّل قاعدة ERP المركزية بعد أو تعذر الوصول إليها. نفّذ ملف SQL المرفق (supabase/migrations/20261227_emperor_cloud_sync.sql) في Supabase ثم أعد المحاولة. التفاصيل: " + String(syncError.message || syncError).slice(0, 220));
+        return;
+      }
+      clearTimeout(slowTimer);
+      document.body.classList.add("erp-verified");
+      renderAll();
+      runArchiveSearch();
+    } catch (err) {
+      clearTimeout(slowTimer);
+      showGateError("تعذّر التحقق من الجلسة حالياً. تحققي من الإنترنت واضغطي إعادة المحاولة.");
+    }
+  }
+  
+  // Command-Driven AI Copilot with Voice Dictation & Explicit Approval Gate
+  let pendingProposal = null;
+  const aiCmdInput = document.getElementById("aiCmdInput");
+  const aiVoiceBtn = document.getElementById("aiVoiceBtn");
+  const aiParseBtn = document.getElementById("aiParseCmdBtn");
+  const aiPropBox = document.getElementById("aiProposalBox");
+  const aiPropText = document.getElementById("aiProposalText");
+
+  aiVoiceBtn.addEventListener("click", () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { alert("المتصفح لا يدعم الإملاء الصوتي — استخدم لوحة مفاتيح الهاتف الصوتية أو اكتب الأمر."); return; }
+    const rec = new SR();
+    rec.lang = "ar-YE";
+    rec.interimResults = false;
+    aiVoiceBtn.textContent = "🎙️ أستمع...";
+    rec.onresult = (ev) => {
+      const spoken = ev.results[0][0].transcript;
+      aiCmdInput.value = spoken;
+      aiVoiceBtn.textContent = "🎙️ إملاء صوتي";
+      aiParseBtn.click();
+    };
+    rec.onerror = () => { aiVoiceBtn.textContent = "🎙️ إملاء صوتي"; };
+    rec.onend = () => { aiVoiceBtn.textContent = "🎙️ إملاء صوتي"; };
+    rec.start();
+  });
+
+  function parseArabicErpCommand(raw){
+    const text = (raw || "").trim();
+    if (!text) return null;
+    const amtMatch = text.match(/(\d+(?:[.,]\d+)?)/);
+    if (!amtMatch) return { error: "لم أجد مبلغاً رقمياً في الأمر. مثال: فاتورة مورد شركة النور بمبلغ 12000" };
+    const amount = Number(amtMatch[1].replace(",", "."));
+    let type = "sales_invoice", label = "فاتورة مبيعات";
+    if (/(عرض سعر|تسعيرة|عرض)/.test(text)) { type = "quotation"; label = "عرض سعر (لا يؤثر مالياً أو مخزنياً)"; }
+    else if (/(مورد|شراء|مشتريات|توريد)/.test(text)) { type = "purchase_bill"; label = "فاتورة مورد / توريد"; }
+    else if (/(قبض|تحصيل|استلام)/.test(text)) { type = "receipt"; label = "سند قبض"; }
+    else if (/(صرف|دفع|مصروف|راتب|رواتب|أجور|اجور|إيجار|ايجار|إيجارات|كهرباء|ماء|مياه|اتصالات|إنترنت|انترنت|تسويق|إعلان|اعلان|نقل|شحن|توصيل|صيانة|نفقات)/.test(text)) { type = "payment"; label = "سند صرف"; }
+    let party = text
+      .replace(/(فاتورة|مورد|شراء|مشتريات|توريد|مبيعات|سند|قبض|صرف|تحصيل|دفع|أضف|اضف|سجل|سجّل|بمبلغ|مبلغ|بقيمة|قيمة|من|لـ|ل|الى|إلى|العميل|عميل|نقداً|نقدا|نقدي|كاش|حوالة|بنك|مصروف|رواتب?|راتب|إيجار|مواد خام|أجور|اجور|كهرباء|مياه|اتصالات|إنترنت|انترنت|إعلان|اعلان|تسويق|نقل|شحن|توصيل|صيانة|نفقات|إيجارات)/g, " ")
+      .replace(/(\d+(?:[.,]\d+)?)/g, " ")
+      .replace(/\s+/g, " ").trim();
+    if (!party) party = "جهة غير محددة";
+    const cashAccountCode = /(عهدة|عهدة نقدية)/.test(text) ? "1100" : (/(حوالة|بنك)/.test(text) ? "1020" : "1010");
+    const salesDebitAccount = /(نقداً|نقدا|نقدي|كاش)/.test(text) ? "1010" : (/(حوالة|بنك)/.test(text) ? "1020" : (/(عهدة)/.test(text) ? "1100" : "1200"));
+    const purchaseCreditAccount = /(نقداً|نقدا|نقدي|كاش)/.test(text) ? "1010" : (/(حوالة|بنك)/.test(text) ? "1020" : (/(عهدة)/.test(text) ? "1100" : "2010"));
+    const paymentDebitAccount = /(مواد خام|تكلفة مواد|إنتاج)/.test(text) ? "5010"
+      : /(راتب|رواتب|أجور|اجور)/.test(text) ? "5030"
+      : /(إيجار|ايجار|إيجارات)/.test(text) ? "5040"
+      : /(كهرباء|ماء|مياه|اتصالات|إنترنت|انترنت)/.test(text) ? "5050"
+      : /(إعلان|اعلان|تسويق)/.test(text) ? "5060"
+      : /(نقل|شحن|توصيل)/.test(text) ? "5070"
+      : /صيانة/.test(text) ? "5080"
+      : /(مصروف|نفقات)/.test(text) ? "5090" : "2010";
+    return { type, label, party, amount, raw: text, cashAccountCode, salesDebitAccount, purchaseCreditAccount, paymentDebitAccount };
+  }
+
+  aiParseBtn.addEventListener("click", () => {
+    pendingProposal = null;
+    aiPropBox.classList.add("hide");
+    const p = parseArabicErpCommand(aiCmdInput.value);
+    if (!p) return;
+    if (p.error) {
+      document.getElementById("aiReportOutput").textContent = "⚠️ " + p.error;
+      aiPropBox.classList.add("hide");
+      return;
+    }
+    if (p.type === "sales_invoice" || p.type === "purchase_bill") {
+      pendingProposal = null;
+      aiPropBox.classList.add("hide");
+      document.getElementById("aiReportOutput").textContent = "لمنع اعتماد فاتورة مخزون من دون تفاصيل المواد والكميات والتكلفة، أنشئ فواتير البيع والشراء من شاشة «الفواتير والسندات» فقط. يمكنك استخدام المساعد للسندات أو عروض الأسعار البسيطة.";
+      return;
+    }
+    pendingProposal = p;
+    const aiAccountHint = p.type === "payment" ? ` — التصنيف: ${acctName(p.paymentDebitAccount || "2010")}، الصرف من ${acctName(p.cashAccountCode || "1010")}` : (p.type === "receipt" ? ` — الإيداع في: ${acctName(p.cashAccountCode || "1010")}` : "");
+    aiPropText.textContent = `مقترح المساعد (بانتظار موافقتك): إنشاء «${p.label}» للجهة «${p.party}» بمبلغ ${money(p.amount)}${aiAccountHint} وتوليد القيد المحاسبي المزدوج تلقائياً.`;
+    aiPropBox.classList.remove("hide");
+  });
+
+  document.getElementById("aiCancelPropBtn").addEventListener("click", () => {
+    pendingProposal = null;
+    aiPropBox.classList.add("hide");
+  });
+
+  document.getElementById("aiApproveExecBtn").addEventListener("click", () => {
+    if (!pendingProposal) return;
+    const p = pendingProposal;
+    if (!p || !["quotation","receipt","payment"].includes(p.type)) { pendingProposal = null; aiPropBox.classList.add("hide"); return; }
+    const docPrefix = { quotation:"QT", receipt:"RCP", payment:"PAY" }[p.type] || "DOC";
+    let doc;
+    try {
+      atomicStateChange(() => {
+        doc = { id: nextSeq(docPrefix), at: new Date().toISOString(), type: p.type, party: p.party, amount: p.amount, ref: "AI-CMD", notes: "أمر معتمد عبر المساعد: " + p.raw, items: [], attachmentUrl: "", cashAccountCode: p.cashAccountCode || "1010", paymentDebitAccount: p.paymentDebitAccount || "2010", actor: adminUser?.email || "admin" };
+        state.docs.unshift(doc);
+        if (p.type === "receipt") postJournal(`سند قبض - ${p.party}`, doc.id, p.cashAccountCode || "1010", "1200", p.amount);
+        else if (p.type === "payment") postJournal(`سند صرف - ${p.party}`, doc.id, p.paymentDebitAccount || "2010", p.cashAccountCode || "1010", p.amount);
+        addAudit("AI_APPROVED_EXEC", doc.id, `${p.label} - ${p.party} (${money(p.amount)})`);
+      });
+    } catch(err) {
+      document.getElementById("aiReportOutput").textContent = "لم يتم اعتماد العملية: " + err.message;
+      pendingProposal = null; aiPropBox.classList.add("hide"); return;
+    }
+    document.getElementById("aiReportOutput").textContent = `✅ تم اعتماد وتنفيذ ${doc.id} (${p.label} — ${p.party} — ${money(p.amount)}) مع القيد المزدوج وسجل التدقيق.`;
+    pendingProposal = null;
+    aiPropBox.classList.add("hide");
+    aiCmdInput.value = "";
+    renderAll();
+  });
+
+  // Chart of accounts management: append-only codes; no delete/rename after posting.
+  document.getElementById("accountForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const st = document.getElementById("accountStatus");
+    const code = document.getElementById("newAccountCode").value.trim();
+    const name = document.getElementById("newAccountName").value.trim();
+    const type = document.getElementById("newAccountType").value;
+    if (!/^\d{4,8}$/.test(code)) { st.style.color = "var(--bad)"; st.textContent = "رمز الحساب يجب أن يتكون من 4 إلى 8 أرقام."; return; }
+    if (!name || name.length < 2) { st.style.color = "var(--bad)"; st.textContent = "اكتب اسماً واضحاً للحساب."; return; }
+    if (state.accounts.some(a => String(a.code) === code)) { st.style.color = "var(--bad)"; st.textContent = "رمز الحساب مستخدم بالفعل. اختر رمزاً آخر."; return; }
+    try {
+      atomicStateChange(() => {
+        state.accounts.push({ code, name, type, active: true, system: false, createdAt: new Date().toISOString() });
+        addAudit("ACCOUNT_CREATE", code, `إضافة حساب ${name} (${ACCOUNT_TYPE_LABELS[type] || type})`);
+      });
+    } catch(err) { st.style.color = "var(--bad)"; st.textContent = "لم يُحفظ الحساب: " + err.message; return; }
+    e.target.reset();
+    st.style.color = "var(--ok)"; st.textContent = `✅ تمت إضافة الحساب ${code} — ${name}.`;
+    renderAll();
+  });
+  document.getElementById("accountsListBox").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-account-toggle]");
+    if (!btn) return;
+    const account = state.accounts.find(a => String(a.code) === String(btn.dataset.accountToggle));
+    if (!account || account.system) return;
+    const used = state.journal.some(j => String(j.debit) === account.code || String(j.credit) === account.code);
+    if (account.active !== false && used) { alert("لا يمكن إيقاف هذا الحساب لأنه مرتبط بقيود محاسبية. لا تحذف أو تغيّر رموزه؛ استخدم حساباً بديلاً للقيود الجديدة."); return; }
+    try {
+      atomicStateChange(() => {
+        account.active = account.active === false;
+        addAudit(account.active ? "ACCOUNT_REACTIVATE" : "ACCOUNT_DEACTIVATE", account.code, `${account.active ? "إعادة تفعيل" : "إيقاف"} الحساب ${account.name}`);
+      });
+      renderAll();
+    } catch(err) { alert("تعذّر تحديث الحساب: " + err.message); }
+  });
+
+  // Backup export/import with validation and an automatic pre-restore download.
+  function downloadErpBackup(payload, suffix){
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = `emperor-erp-${suffix}-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  }
+  function validateBackupData(candidate){
+    if (!candidate || typeof candidate !== "object" || !Array.isArray(candidate.accounts) || !Array.isArray(candidate.journal) || !Array.isArray(candidate.docs) || !candidate.inventory || typeof candidate.inventory !== "object" || Array.isArray(candidate.inventory)) throw new Error("ملف النسخة لا يحتوي البنية الأساسية المطلوبة.");
+    const codes = new Set(candidate.accounts.map(a => String(a.code)));
+    const legacyCoreCodes = ["1010","1020","1200","1300","2010","3010","4010","5010","5020"];
+    if (codes.size !== candidate.accounts.length || !legacyCoreCodes.every(c => codes.has(c))) throw new Error("دليل الحسابات الأساسي غير مكتمل أو يحتوي رموزاً مكررة. يمكن استعادة نسخ الإصدارات السابقة وسيُكمل النظام الحسابات الجديدة تلقائياً.");
+    const allowedTypes = new Set(["asset","liability","equity","revenue","expense"]);
+    candidate.accounts.forEach((a, i) => { if (!/^\d{4,8}$/.test(String(a.code)) || !String(a.name || "").trim() || !allowedTypes.has(a.type)) throw new Error(`بيانات الحساب رقم ${i+1} غير صالحة.`); });
+    const journalIds = new Set(candidate.journal.map(j => String(j.id)));
+    const reversedIds = new Set();
+    candidate.journal.forEach((j, i) => {
+      if (!j || !j.id || !codes.has(String(j.debit)) || !codes.has(String(j.credit)) || String(j.debit) === String(j.credit) || !Number.isFinite(Number(j.amount)) || !(Number(j.amount) > 0)) throw new Error(`القيد رقم ${i+1} غير صالح أو يشير إلى حساب غير موجود.`);
+      if (j.reversalOf) {
+        if (!journalIds.has(String(j.reversalOf)) || reversedIds.has(String(j.reversalOf))) throw new Error(`مرجع القيد العكسي في السطر ${i+1} غير صحيح أو مكرر.`);
+        reversedIds.add(String(j.reversalOf));
+      }
+    });
+    const allowedDocs = new Set(["quotation","sales_invoice","receipt","purchase_bill","payment"]);
+    candidate.docs.forEach((d, i) => {
+      if (!d || !d.id || !allowedDocs.has(d.type) || !(Number(d.amount) > 0)) throw new Error(`المستند رقم ${i+1} غير صالح.`);
+    });
+    Object.entries(candidate.inventory).forEach(([name, it]) => {
+      if (!name || !it || !Number.isFinite(Number(it.qty)) || !Number.isFinite(Number(it.cost)) || Number(it.qty) < 0 || Number(it.cost) < 0) throw new Error(`بيانات مادة المخزون «${name}» غير صالحة أو تحتوي رصيداً سالباً.`);
+    });
+    return true;
+  }
+  document.getElementById("erpBackupBtn").addEventListener("click", () => {
+    downloadErpBackup({ format: "emperor-erp-backup", schemaVersion: 3, exportedAt: new Date().toISOString(), erp: state }, "backup");
+    addAudit("BACKUP_EXPORT", "JSON", "تصدير نسخة احتياطية كاملة لبيانات ERP");
+  });
+  const restoreInput = document.getElementById("erpRestoreFile");
+  document.getElementById("erpRestoreBtn").addEventListener("click", () => restoreInput.click());
+  restoreInput.addEventListener("change", async () => {
+    const file = restoreInput.files && restoreInput.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 20 * 1024 * 1024) throw new Error("حجم ملف النسخة أكبر من الحد المسموح (20 ميجابايت). احفظه مضغوطاً أو قلل حجمه.");
+      const parsed = JSON.parse(await file.text());
+      const candidate = parsed.erp || parsed;
+      validateBackupData(candidate);
+      if (!confirm("سيتم استبدال بيانات ERP المحلية الحالية بهذه النسخة. سيتم تنزيل نسخة احتياطية من الوضع الحالي أولاً. هل توافق؟")) return;
+      downloadErpBackup({ format: "emperor-erp-pre-restore", exportedAt: new Date().toISOString(), erp: state }, "before-restore");
+      const previous = state;
+      state = normalizeState(candidate);
+      if (!saveState()) { state = previous; throw new Error("تعذر حفظ النسخة المستعادة بسبب مساحة المتصفح. بقيت البيانات الحالية كما هي."); }
+      addAudit("BACKUP_RESTORE", file.name, "استعادة نسخة ERP بعد التحقق من بنيتها");
+      renderAll(); runArchiveSearch();
+      alert("✅ تمت استعادة النسخة بنجاح. احتفظ بملف النسخة السابقة الذي تم تنزيله تلقائياً.");
+    } catch(err) {
+      alert("تعذرت استعادة النسخة: " + err.message);
+    } finally { restoreInput.value = ""; }
+  });
+
+  boot();
+</script>
+<script src="./emp-erp-direct.js" defer></script>
+</body>
+</html>

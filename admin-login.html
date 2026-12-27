@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#172b36">
+<title>دخول إدارة الإمبراطور</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f3ef;color:#202522;font-family:system-ui,Tahoma,sans-serif;padding:20px}
+main{width:min(100%,420px);background:white;border:1px solid #e4dfd7;border-radius:20px;padding:28px;box-shadow:0 12px 35px #00000012;text-align:center}
+h1{font-size:1.35rem;margin:0 0 8px}p{color:#666;line-height:1.8;margin:0 0 20px}
+button{border:0;border-radius:12px;padding:13px 22px;background:#172b36;color:#fff;font-weight:700;font-size:1rem;cursor:pointer;width:100%}
+button:disabled{opacity:.65;cursor:wait}.note{font-size:.82rem;margin-top:18px}
+#status{display:none;margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#f8f2e2;color:#76551d;font-size:.86rem;line-height:1.7}
+#status.show{display:block}#status.error{background:#fff0ed;color:#8b2f21}
+</style>
+<script src="./identity-loader.js"></script>
+</head>
+<body>
+<main>
+<img src="./logo-vertical.png" alt="الإمبراطور لصناعة الإعلان والديكور" style="width:120px;height:auto;margin:0 auto 12px;display:block">
+<h1>الإمبراطور — لوحة الإدارة</h1>
+<p>هذه منطقة خاصة بصاحب النشاط. سجّل الدخول بالبريد الإلكتروني الذي تمت دعوته ومنحه صلاحية الإدارة.</p>
+<button id="login" type="button" disabled>جارٍ تحميل خدمة الدخول...</button>
+<div id="status" role="status" aria-live="polite"></div>
+<p class="note">إذا لم تصلك دعوة، اطلب من مسؤول الموقع إضافتك. التسجيل العام غير متاح.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  var status = document.getElementById("status");
+  var loginButton = document.getElementById("login");
+  var identity = null;
+  var listenersAttached = false;
+  var redirecting = false;
+  var hash = window.location.hash || "";
+  var isIdentityAction = /(?:^|[&#])(invite_token|recovery_token|confirmation_token|email_change_token)=/i.test(hash);
+
+  function showStatus(message, isError) {
+    status.textContent = message;
+    status.classList.add("show");
+    status.classList.toggle("error", !!isError);
+  }
+
+  function hasAdminRole(user) {
+    var roles = user && user.app_metadata && user.app_metadata.roles;
+    return Array.isArray(roles) && roles.indexOf("admin") !== -1;
+  }
+
+  function handleUser(user) {
+    if (!user || redirecting) return;
+    if (hasAdminRole(user)) {
+      redirecting = true;
+      showStatus("تم التحقق من صلاحية الإدارة. جارٍ فتح لوحة الإدارة...");
+      window.location.replace("/owner-panel.html");
+      return;
+    }
+    if (identity && typeof identity.close === "function") identity.close();
+    showStatus("تم تسجيل الدخول، لكن هذا الحساب لا يحمل صلاحية admin. يجب منح الحساب دور admin من Netlify ثم تسجيل الدخول من جديد.", true);
+  }
+
+  function bindIdentity(widget) {
+    identity = widget;
+    if (!listenersAttached) {
+      listenersAttached = true;
+      identity.on("init", handleUser);
+      identity.on("login", handleUser);
+      identity.on("error", function (error) {
+        console.error("Netlify Identity error:", error);
+        showStatus("تعذر إكمال تسجيل الدخول. تحقق من البريد وكلمة المرور، أو افتح الصفحة من جديد إذا انتهت جلسة الدخول.", true);
+      });
+    }
+    loginButton.disabled = false;
+    loginButton.textContent = isIdentityAction ? "خدمة استعادة الحساب جاهزة" : "تسجيل الدخول";
+    if (isIdentityAction) {
+      loginButton.hidden = true;
+      showStatus("أكمل خطوات الدعوة أو استعادة كلمة المرور التي تظهر من Netlify. لا تغلق الصفحة حتى تنتهي.");
+    } else {
+      status.classList.remove("show", "error");
+    }
+    if (typeof identity.currentUser === "function") handleUser(identity.currentUser());
+  }
+
+  function loadIdentity(retry, openAfterLoad) {
+    loginButton.disabled = true;
+    loginButton.textContent = "جارٍ تحميل خدمة الدخول...";
+    return window.loadNetlifyIdentityWidget({ retry: !!retry }).then(function (widget) {
+      bindIdentity(widget);
+      if (openAfterLoad && !isIdentityAction) widget.open("login");
+      return widget;
+    }).catch(function (error) {
+      console.error("Netlify Identity widget load failed:", error);
+      loginButton.disabled = false;
+      loginButton.hidden = false;
+      loginButton.textContent = "إعادة محاولة تحميل خدمة الدخول";
+      showStatus("لم يتم تحميل خدمة الدخول من Netlify أو مصادرها الاحتياطية. تأكد من اتصال الإنترنت، ثم اضغط إعادة المحاولة. لم يتم إرسال بيانات الدخول.", true);
+      throw error;
+    });
+  }
+
+  loginButton.addEventListener("click", function () {
+    if (identity) {
+      try { identity.open("login"); }
+      catch (error) { showStatus("تعذر فتح نافذة الدخول. أعد تحميل الصفحة وحاول مجددًا.", true); }
+      return;
+    }
+    loadIdentity(true, true).catch(function () {});
+  });
+
+  if (isIdentityAction) {
+    loginButton.hidden = true;
+    showStatus("يتم تحميل خدمة الدعوة أو استعادة الحساب...");
+  }
+
+  loadIdentity(false, false).catch(function () {});
+})();
+</script>
+</body>
+</html>
