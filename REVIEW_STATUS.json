@@ -1,0 +1,26 @@
+{
+  "application": "Emperor Admin",
+  "source_version": "5.1.5",
+  "release_status": "test_candidate_not_production_approved",
+  "review_date": "2026-12-28",
+  "known_blockers": [
+    "Phone Auth في Supabase ما زال غير مفعّل ولا يوجد مزود SMS؛ تسجيل الدخول بالهاتف في تطبيق Flutter لا يعمل حتى إعداده واختبار OTP فعليًا.",
+    "مخزن design-files ما زال عامًا حسب إعداد Supabase السابق؛ لم يتم تحويله إلى مخزن خاص لأن روابط التحميل الحالية مشتركة بين التطبيقات وتحتاج ترحيلًا منسقًا.",
+    "تعريفات ودوال create_public_inquiry_v2 وcreate_public_inquiry وget_public_inquiry وadd_public_inquiry_message موجودة بتواقيع أُبلغ عنها من استعلام Supabase، لكن أجسامها وسلوكها لم تُراجع على الخادم الحي في هذه الجلسة.",
+    "ملف SQL السابق 20261228_emperor_customer_team_fixes.sql يحتاج التأكد من أنه نُفذ في Supabase؛ لا تعِد تشغيله إذا كنت قد نفذته بالفعل.",
+    "يلزم تشغيل migration الجديد 20261228_emperor_idea_submission_rpcs.sql مرة واحدة لتفعيل مساري أفكار الزبائن والفريق في هذه النسخة.",
+    "لم يتوفر Flutter/Dart SDK؛ لم ينفذ flutter analyze أو بناء APK جديد.",
+    "لم يتم الاتصال بمشروع Supabase الحي؛ لم تختبر OTP أو رفع الملفات أو صلاحيات Storage/RLS أو دورة الطلب كاملة من الزبون إلى الموظف والإدارة.",
+    "لم ينفذ اختبار بصري على هاتف حقيقي لكل الأيقونات والأزرار والتمرير أو نشر فعلي."
+  ],
+  "completed_source_changes": [
+    "تطبيق Flutter يقرأ المعرض من emperor_site_gallery كما تنشره لوحة الإدارة.",
+    "تطبيق Flutter يستخدم OTP لإثبات ملكية رقم الهاتف، ورمز متابعة عشوائيًا مجزأً لمحادثة الطلب.",
+    "تصحيح اكتشاف PDF في Flutter لمنع عرض الصوت والصور على أنها مستندات PDF.",
+    "بوابة الفريق ترفع الوسائط من خلال جلسة Supabase المصادق عليها بدل استخدام anon كرمز مستخدم.",
+    "تحويل إرسال أفكار الفريق إلى RPC تتحقق من دور المستخدم المصادق.",
+    "تفعيل نموذج أفكار الزبائن في customer-live عبر RPC محدودة، مع إبقاء customer-preview للمعاينة فقط.",
+    "إرفاق migration جديد لا يمنح anon أو authenticated صلاحية INSERT مباشرة على idea_submissions.",
+    "الإبقاء على سجل المصممين والصنّاع وموافقة موعد التنفيذ ومفاتيح التخزين المحلية دون حذف."
+  ]
+}

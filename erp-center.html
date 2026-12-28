@@ -43,10 +43,10 @@
   .btn.gold{background:var(--gold);color:#171209}
   .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
   .btn.bad{background:var(--bad);color:#fff}
-  table{width:100%;border-collapse:collapse;font-size:.8rem}
-  th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right;vertical-align:top}
-  th{color:var(--muted);font-weight:800;font-size:.75rem}
-  .tbl-wrap{overflow:auto}
+  table{width:100%;min-width:560px;border-collapse:collapse;font-size:.82rem}
+  th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:right;vertical-align:middle;white-space:nowrap}
+  th{color:var(--muted);font-weight:800;font-size:.76rem;background:rgba(23,43,54,.04)}
+  .tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px}
   .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.71rem;font-weight:800}
   .b-ok{background:#e6f4ec;color:#156b46}
   .b-warn{background:#fef5e6;color:#9a5b08}
@@ -1344,6 +1344,12 @@
     st.textContent = type === "quotation"
       ? `✅ تم حفظ عرض السعر ${doc.id} (لا يؤثر على الحسابات أو المخزون حتى تضغطي «تحويل لفاتورة»)${attachmentUrl?" وإرفاق ملف PDF":""}.`
       : `✅ تم اعتماد ${doc.id} وتوليد القيد التلقائي${invAdded?` وإدراج ${invAdded} مواد مباشرةً في المخزون`:""}${invOutMsg}${attachmentUrl?" وإرفاق ملف PDF":""}${lowWarn.length?` • تنبيه مخزون منخفض: ${lowWarn.join("، ")}`:""}.`;
+    const postBox = document.getElementById("docPostSaveActions");
+    if (postBox) {
+      postBox.style.display = "flex";
+      postBox.innerHTML = `<button type="button" class="btn gold" id="printLastSavedDocBtn">🖨️ طباعة / حفظ PDF (${esc(doc.id)}) الآن</button>`;
+      document.getElementById("printLastSavedDocBtn").onclick = () => exportDocPdf(doc.id);
+    }
     e.target.reset();
     docItemsList.innerHTML = "";
     addDocItemRow();
